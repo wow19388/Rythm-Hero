@@ -7,6 +7,7 @@
 - Unity `6000.6.12f1` 프로젝트와 기본 `SampleScene`을 구성했습니다.
 - Unity Input System 패키지와 입력 액션 에셋을 포함하고, 플레이어 스크립트에서 키보드 이동과 점프를 처리합니다.
 - 좌클릭으로 마우스 방향에 기본 근접 공격을 합니다. 공격 가능한 적은 `IDamageable`을 구현해 피해를 받을 수 있습니다.
+- Rio 캐릭터는 이동 방향에 맞춰 걷고, 공격 방향에 맞춰 공격 애니메이션을 재생합니다.
 - 리듬 액션 게임의 전투 화면과 캐릭터 정보를 보여주는 웹 콘셉트 페이지를 `Design/index.html`에 만들었습니다.
 - 리오 픽셀 캐릭터의 대기, 비트 동작, 걷기, 달리기, 공격, 피격, 승리 애니메이션 스프라이트 시트를 준비했습니다. 각 동작은 앞·뒤·좌·우 방향을 포함합니다.
 - `Design/Player`에 애니메이션 미리보기 페이지와 시트 생성 도구를 추가했습니다.
@@ -17,6 +18,9 @@
 | --- | --- |
 | `Assets/Scenes/SampleScene.unity` | Unity 시작 씬 |
 | `Assets/Scripts/PlayerMovementController.cs` | 플레이어 이동과 점프 제어 |
+| `Assets/Scripts/PlayerAttackController.cs` | 좌클릭 기본 공격과 피해 판정 |
+| `Assets/Scripts/RioAnimationController.cs` | 방향별 대기·걷기·공격 애니메이션 재생 |
+| `Assets/Resources/RioAnimations/` | Unity에서 사용하는 Rio 스프라이트 시트 |
 | `Assets/Sprites/Rio.png` | 씬에서 사용하는 리오 캐릭터 이미지 |
 | `Assets/InputSystem_Actions.inputactions` | Unity Input System 액션 에셋 |
 | `Packages/manifest.json` | Unity 패키지 의존성 |
@@ -48,4 +52,4 @@ Unity Hub에서 이 저장소 폴더를 프로젝트로 추가하고 Unity `6000
 
 ## 개발 상태
 
-현재 Unity 씬에는 기본 이동, 점프, 무기 없이 사용하는 기본 공격이 구현되어 있습니다. 무기별 공격 방식과 리듬 판정·레벨 진행 시스템은 아직 구현 전이며, 웹 페이지와 스프라이트는 게임의 화면 및 캐릭터 애니메이션을 구체화하기 위한 프로토타입입니다.
+현재 Unity 씬에는 기본 이동, 점프, 무기 없이 사용하는 기본 공격과 걷기·공격 애니메이션이 구현되어 있습니다. 무기별 공격 방식과 리듬 판정·레벨 진행 시스템은 아직 구현 전이며, 웹 페이지와 스프라이트는 게임의 화면 및 캐릭터 애니메이션을 구체화하기 위한 프로토타입입니다.

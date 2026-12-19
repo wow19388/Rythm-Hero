@@ -21,6 +21,8 @@ public sealed class PlayerAttackController : MonoBehaviour
     private float cooldownRemaining;
     private float feedbackRemaining;
 
+    public event System.Action<Vector2> AttackStarted;
+
     private void Awake()
     {
         if (attackVisual == null)
@@ -77,6 +79,7 @@ public sealed class PlayerAttackController : MonoBehaviour
         }
 
         direction.Normalize();
+        AttackStarted?.Invoke(direction);
         Vector2 attackCenter = (Vector2)transform.position + direction * (attackRange * 0.55f);
         float hitRadius = attackRange * 0.5f;
         Collider2D[] hitColliders = Physics2D.OverlapCircleAll(attackCenter, hitRadius, attackableLayers);

@@ -22,6 +22,8 @@ public sealed class PlayerMovementController : MonoBehaviour
     private float jumpElapsed;
     private bool isJumping;
 
+    public Vector2 CurrentMovementInput => movementInput;
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();

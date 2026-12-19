@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 800004}
   - component: {fileID: 800005}
   - component: {fileID: 800009}
+  - component: {fileID: 800010}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -256,6 +257,24 @@ MonoBehaviour:
   attackVisual: {fileID: 800007}
   feedbackDuration: 0.12
   attackFlashColor: {r: 1, g: 0.65, b: 0.15, a: 1}
+--- !u!114 &800010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38b3179c2c564c09a5ecc28cf8e73f2e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  movementController: {fileID: 800005}
+  attackController: {fileID: 800009}
+  spriteRenderer: {fileID: 800008}
+  idleFramesPerSecond: 5
+  walkFramesPerSecond: 9
+  attackFramesPerSecond: 12
 --- !u!1 &800006
 GameObject:
   m_ObjectHideFlags: 0
