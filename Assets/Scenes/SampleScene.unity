@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 800003}
   - component: {fileID: 800004}
   - component: {fileID: 800005}
+  - component: {fileID: 800009}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -234,6 +235,27 @@ MonoBehaviour:
   visual: {fileID: 800007}
   jumpDuration: 0.55
   jumpHeight: 1.1
+--- !u!114 &800009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba151b067d8d46c284f43c1f014e5da1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  damage: 1
+  attackRange: 1.1
+  attackCooldown: 0.35
+  attackableLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  attackVisual: {fileID: 800007}
+  feedbackDuration: 0.12
+  attackFlashColor: {r: 1, g: 0.65, b: 0.15, a: 1}
 --- !u!1 &800006
 GameObject:
   m_ObjectHideFlags: 0
