@@ -4,8 +4,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
 public sealed class PlayerMovementController : MonoBehaviour
 {
-    [Header("Input")]
-    [SerializeField] private InputActionAsset inputActions;
+    private const float TapMoveBufferSeconds = 0.15f;
 
     [Header("Movement")]
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
@@ -16,9 +15,9 @@ public sealed class PlayerMovementController : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpHeight = 1.1f;
 
     private Rigidbody2D body;
-    private InputActionMap playerActions;
-    private InputAction moveAction;
-    private InputAction jumpAction;
+    private Vector2 movementInput;
+    private Vector2 tapMovement;
+    private float tapMoveRemaining;
     private Vector3 visualStartPosition;
     private float jumpElapsed;
     private bool isJumping;
@@ -35,48 +34,63 @@ public sealed class PlayerMovementController : MonoBehaviour
             visual = transform.Find("Rio Visual");
         }
 
-        if (visual != null)
+        if (visual == null)
         {
-            visualStartPosition = visual.localPosition;
+            Debug.LogError("PlayerMovementController could not find its Rio Visual child.", this);
+            return;
         }
+
+        visualStartPosition = visual.localPosition;
 
         CapsuleCollider2D capsule = GetComponent<CapsuleCollider2D>();
         capsule.direction = CapsuleDirection2D.Vertical;
     }
 
-    private void OnEnable()
+    private void Update()
     {
-        if (inputActions == null)
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
         {
-            Debug.LogError("PlayerMovementController needs an Input Actions asset.", this);
-            return;
+            movementInput = Vector2.zero;
+        }
+        else
+        {
+            float horizontal = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
+            float vertical = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
+            movementInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
+
+            if (movementInput.sqrMagnitude > 0f)
+            {
+                tapMovement = movementInput;
+                tapMoveRemaining = TapMoveBufferSeconds;
+            }
+
+            if (keyboard.spaceKey.wasPressedThisFrame && !isJumping && visual != null)
+            {
+                isJumping = true;
+                jumpElapsed = 0f;
+            }
         }
 
-        playerActions = inputActions.FindActionMap("Player", false);
-        if (playerActions == null)
-        {
-            Debug.LogError("The Input Actions asset does not contain a Player map.", this);
-            return;
-        }
-
-        moveAction = playerActions.FindAction("Move", false);
-        jumpAction = playerActions.FindAction("Jump", false);
-        playerActions.Enable();
+        UpdateJump();
     }
 
     private void OnDisable()
     {
-        playerActions?.Disable();
-    }
+        movementInput = Vector2.zero;
+        tapMovement = Vector2.zero;
+        tapMoveRemaining = 0f;
 
-    private void Update()
-    {
-        if (jumpAction != null && jumpAction.WasPressedThisFrame() && !isJumping)
+        if (visual != null)
         {
-            isJumping = true;
-            jumpElapsed = 0f;
+            visual.localPosition = visualStartPosition;
         }
 
+        isJumping = false;
+    }
+
+    private void UpdateJump()
+    {
         if (!isJumping || visual == null)
         {
             return;
@@ -96,12 +110,17 @@ public sealed class PlayerMovementController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (moveAction == null)
+        Vector2 movement = movementInput;
+        if (movement.sqrMagnitude > 0f)
         {
-            return;
+            tapMoveRemaining = 0f;
+        }
+        else if (tapMoveRemaining > 0f)
+        {
+            movement = tapMovement;
+            tapMoveRemaining = Mathf.Max(0f, tapMoveRemaining - Time.fixedDeltaTime);
         }
 
-        Vector2 movement = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
         body.MovePosition(body.position + movement * moveSpeed * Time.fixedDeltaTime);
     }
 }
