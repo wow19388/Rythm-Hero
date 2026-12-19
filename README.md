@@ -5,7 +5,7 @@
 ## 현재까지 작업한 내용
 
 - Unity `6000.6.12f1` 프로젝트와 기본 `SampleScene`을 구성했습니다.
-- Unity Input System 패키지와 입력 액션 에셋을 프로젝트에 포함했습니다.
+- Unity Input System 패키지와 입력 액션 에셋을 프로젝트에 포함하고, 플레이어 이동 및 점프를 연결했습니다.
 - 리듬 액션 게임의 전투 화면과 캐릭터 정보를 보여주는 웹 콘셉트 페이지를 `Design/index.html`에 만들었습니다.
 - 리오 픽셀 캐릭터의 대기, 비트 동작, 걷기, 달리기, 공격, 피격, 승리 애니메이션 스프라이트 시트를 준비했습니다. 각 동작은 앞·뒤·좌·우 방향을 포함합니다.
 - `Design/Player`에 애니메이션 미리보기 페이지와 시트 생성 도구를 추가했습니다.
@@ -15,6 +15,8 @@
 | 경로 | 내용 |
 | --- | --- |
 | `Assets/Scenes/SampleScene.unity` | Unity 시작 씬 |
+| `Assets/Scripts/PlayerMovementController.cs` | 플레이어 이동과 점프 제어 |
+| `Assets/Sprites/Rio.png` | 씬에서 사용하는 리오 캐릭터 이미지 |
 | `Assets/InputSystem_Actions.inputactions` | Unity Input System 액션 에셋 |
 | `Packages/manifest.json` | Unity 패키지 의존성 |
 | `ProjectSettings/` | Unity 프로젝트 설정 |
@@ -28,7 +30,15 @@
 
 ### Unity 프로젝트
 
-Unity Hub에서 이 저장소 폴더를 프로젝트로 추가하고 Unity `6000.6.12f1`로 엽니다. 기본 실행 씬은 `Assets/Scenes/SampleScene.unity`입니다.
+Unity Hub에서 이 저장소 폴더를 프로젝트로 추가하고 Unity `6000.6.12f1`로 엽니다. `Assets/Scenes/SampleScene.unity`를 열고 Play를 누르면 리오를 조작할 수 있습니다.
+
+| 키 | 동작 |
+| --- | --- |
+| A | 뒤로 이동 |
+| D | 앞으로 이동 |
+| W | 위로 이동 |
+| S | 아래로 이동 |
+| Space | 점프 |
 
 ### 웹 콘셉트 페이지
 
@@ -36,4 +46,4 @@ Unity Hub에서 이 저장소 폴더를 프로젝트로 추가하고 Unity `6000
 
 ## 개발 상태
 
-현재 Unity 씬은 기본 시작 단계이며, 리듬 판정·전투·레벨 진행 등 실제 게임플레이 시스템은 아직 Unity 안에 구현되어 있지 않습니다. 웹 페이지와 스프라이트는 게임의 화면 및 캐릭터 애니메이션을 구체화하기 위한 프로토타입입니다.
+현재 Unity 씬에는 기본 이동과 점프가 구현되어 있습니다. 리듬 판정·전투·레벨 진행 시스템은 아직 구현 전이며, 웹 페이지와 스프라이트는 게임의 화면 및 캐릭터 애니메이션을 구체화하기 위한 프로토타입입니다.
