@@ -17,6 +17,7 @@ public sealed class PlayerHudController : MonoBehaviour
     private GameObject canvasObject;
     private Sprite whiteSprite;
     private Sprite potionSprite;
+    private Font uiFont;
 
     private Image healthFill;
     private Text healthLabel;
@@ -359,7 +360,7 @@ public sealed class PlayerHudController : MonoBehaviour
     {
         RectTransform rect = CreateRect(objectName, parent, anchorMin, anchorMax, pivot, anchoredPosition, size);
         Text text = rect.gameObject.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = GetUiFont();
         text.text = value;
         text.fontSize = fontSize;
         text.color = color;
@@ -378,6 +379,20 @@ public sealed class PlayerHudController : MonoBehaviour
         texture.SetPixel(0, 0, Color.white);
         texture.Apply();
         return Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+    }
+
+    private Font GetUiFont()
+    {
+        if (uiFont == null)
+        {
+            uiFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Arial" }, 18);
+            if (uiFont == null)
+            {
+                uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+        }
+
+        return uiFont;
     }
 
     private Sprite CreatePotionSprite()
