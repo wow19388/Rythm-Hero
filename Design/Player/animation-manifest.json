@@ -1,0 +1,100 @@
+{
+  "name": "Rio",
+  "style": "Neon Ronin pixel character",
+  "frame": {
+    "width": 40,
+    "height": 48,
+    "transparentBackground": true,
+    "layout": "horizontal spritesheet"
+  },
+  "directions": [
+    {
+      "id": "down",
+      "view": "front"
+    },
+    {
+      "id": "up",
+      "view": "back"
+    },
+    {
+      "id": "left",
+      "view": "left"
+    },
+    {
+      "id": "right",
+      "view": "right"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "fps": 5,
+      "frameCount": 4,
+      "sheets": {
+        "down": "assets/animations/idle-front.png",
+        "up": "assets/animations/idle-back.png",
+        "left": "assets/animations/idle-left.png",
+        "right": "assets/animations/idle-right.png"
+      }
+    },
+    "beat": {
+      "fps": 8,
+      "frameCount": 4,
+      "sheets": {
+        "down": "assets/animations/beat-front.png",
+        "up": "assets/animations/beat-back.png",
+        "left": "assets/animations/beat-left.png",
+        "right": "assets/animations/beat-right.png"
+      }
+    },
+    "walk": {
+      "fps": 9,
+      "frameCount": 6,
+      "sheets": {
+        "down": "assets/animations/walk-front.png",
+        "up": "assets/animations/walk-back.png",
+        "left": "assets/animations/walk-left.png",
+        "right": "assets/animations/walk-right.png"
+      }
+    },
+    "run": {
+      "fps": 14,
+      "frameCount": 6,
+      "sheets": {
+        "down": "assets/animations/run-front.png",
+        "up": "assets/animations/run-back.png",
+        "left": "assets/animations/run-left.png",
+        "right": "assets/animations/run-right.png"
+      }
+    },
+    "attack": {
+      "fps": 12,
+      "frameCount": 6,
+      "sheets": {
+        "down": "assets/animations/attack-front.png",
+        "up": "assets/animations/attack-back.png",
+        "left": "assets/animations/attack-left.png",
+        "right": "assets/animations/attack-right.png"
+      }
+    },
+    "hurt": {
+      "fps": 8,
+      "frameCount": 3,
+      "sheets": {
+        "down": "assets/animations/hurt-front.png",
+        "up": "assets/animations/hurt-back.png",
+        "left": "assets/animations/hurt-left.png",
+        "right": "assets/animations/hurt-right.png"
+      }
+    },
+    "victory": {
+      "fps": 6,
+      "frameCount": 4,
+      "sheets": {
+        "down": "assets/animations/victory-front.png",
+        "up": "assets/animations/victory-back.png",
+        "left": "assets/animations/victory-left.png",
+        "right": "assets/animations/victory-right.png"
+      }
+    }
+  }
+}

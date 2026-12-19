@@ -1,1 +1,39 @@
-# Rythm-Hero
+# Rhythm Hero
+
+리듬에 맞춰 전투하는 픽셀 액션 게임을 구상하고 있는 Unity 프로젝트입니다. 현재 저장소에는 Unity 프로젝트의 시작 구성과 **BEATBLADE** 웹 콘셉트, 리오(Rio) 캐릭터 애니메이션 시안이 들어 있습니다.
+
+## 현재까지 작업한 내용
+
+- Unity `6000.6.12f1` 프로젝트와 기본 `SampleScene`을 구성했습니다.
+- Unity Input System 패키지와 입력 액션 에셋을 프로젝트에 포함했습니다.
+- 리듬 액션 게임의 전투 화면과 캐릭터 정보를 보여주는 웹 콘셉트 페이지를 `Design/index.html`에 만들었습니다.
+- 리오 픽셀 캐릭터의 대기, 비트 동작, 걷기, 달리기, 공격, 피격, 승리 애니메이션 스프라이트 시트를 준비했습니다. 각 동작은 앞·뒤·좌·우 방향을 포함합니다.
+- `Design/Player`에 애니메이션 미리보기 페이지와 시트 생성 도구를 추가했습니다.
+
+## 프로젝트 구성
+
+| 경로 | 내용 |
+| --- | --- |
+| `Assets/Scenes/SampleScene.unity` | Unity 시작 씬 |
+| `Assets/InputSystem_Actions.inputactions` | Unity Input System 액션 에셋 |
+| `Packages/manifest.json` | Unity 패키지 의존성 |
+| `ProjectSettings/` | Unity 프로젝트 설정 |
+| `Design/index.html` | BEATBLADE 게임 화면 웹 콘셉트 |
+| `Design/Player/index.html` | 리오 캐릭터 애니메이션 미리보기 |
+| `Design/Player/animation-manifest.json` | 스프라이트 시트 프레임·방향·재생 속도 정보 |
+| `Design/Player/assets/animations/` | 방향별 픽셀 애니메이션 PNG 시트 |
+| `Design/Player/tools/export-sprites.mjs` | 캐릭터 애니메이션 시트 생성 스크립트 |
+
+## 실행 방법
+
+### Unity 프로젝트
+
+Unity Hub에서 이 저장소 폴더를 프로젝트로 추가하고 Unity `6000.6.12f1`로 엽니다. 기본 실행 씬은 `Assets/Scenes/SampleScene.unity`입니다.
+
+### 웹 콘셉트 페이지
+
+브라우저에서 `Design/index.html`을 엽니다. 캐릭터 애니메이션 미리보기는 `Design/Player/README.md`의 안내를 참고해 `Design/Player` 폴더를 로컬 HTTP 서버로 제공한 뒤 `index.html`에 접속합니다.
+
+## 개발 상태
+
+현재 Unity 씬은 기본 시작 단계이며, 리듬 판정·전투·레벨 진행 등 실제 게임플레이 시스템은 아직 Unity 안에 구현되어 있지 않습니다. 웹 페이지와 스프라이트는 게임의 화면 및 캐릭터 애니메이션을 구체화하기 위한 프로토타입입니다.
