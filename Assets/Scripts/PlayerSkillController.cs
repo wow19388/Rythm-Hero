@@ -9,6 +9,7 @@ public sealed class PlayerSkillController : MonoBehaviour
     [SerializeField, Min(0f)] private float firstSkillCooldown = 8f;
     [SerializeField, Min(0f)] private float secondSkillCooldown = 10f;
     [SerializeField, Min(0f)] private float thirdSkillCooldown = 12f;
+    [SerializeField] private string[] equippedSkillNames = new string[SkillSlotCount];
 
     private float[] cooldownRemaining;
 
@@ -17,6 +18,15 @@ public sealed class PlayerSkillController : MonoBehaviour
     private void Awake()
     {
         cooldownRemaining = new float[SkillSlotCount];
+        if (equippedSkillNames == null || equippedSkillNames.Length != SkillSlotCount)
+        {
+            string[] resizedNames = new string[SkillSlotCount];
+            if (equippedSkillNames != null)
+            {
+                Array.Copy(equippedSkillNames, resizedNames, Mathf.Min(equippedSkillNames.Length, SkillSlotCount));
+            }
+            equippedSkillNames = resizedNames;
+        }
     }
 
     private void Update()
@@ -40,7 +50,7 @@ public sealed class PlayerSkillController : MonoBehaviour
 
     public bool TryActivate(int slot)
     {
-        if (slot < 0 || slot >= SkillSlotCount || cooldownRemaining[slot] > 0f)
+        if (!HasEquippedSkill(slot) || cooldownRemaining[slot] > 0f)
         {
             return false;
         }
@@ -50,9 +60,37 @@ public sealed class PlayerSkillController : MonoBehaviour
         return true;
     }
 
+    public bool HasEquippedSkill(int slot)
+    {
+        return slot >= 0 && slot < SkillSlotCount && !string.IsNullOrWhiteSpace(equippedSkillNames[slot]);
+    }
+
+    public bool EquipSkill(int slot, string skillName)
+    {
+        if (slot < 0 || slot >= SkillSlotCount || string.IsNullOrWhiteSpace(skillName))
+        {
+            return false;
+        }
+
+        equippedSkillNames[slot] = skillName.Trim();
+        cooldownRemaining[slot] = 0f;
+        return true;
+    }
+
+    public void UnequipSkill(int slot)
+    {
+        if (slot < 0 || slot >= SkillSlotCount)
+        {
+            return;
+        }
+
+        equippedSkillNames[slot] = string.Empty;
+        cooldownRemaining[slot] = 0f;
+    }
+
     public string GetSkillName(int slot)
     {
-        return slot >= 0 && slot < SkillSlotCount ? $"스킬 {slot + 1}" : string.Empty;
+        return HasEquippedSkill(slot) ? equippedSkillNames[slot] : string.Empty;
     }
 
     public string GetKeyName(int slot)

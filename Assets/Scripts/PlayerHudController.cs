@@ -6,13 +6,6 @@ using UnityEngine.UI;
 public sealed class PlayerHudController : MonoBehaviour
 {
     private static readonly Color PanelColor = new Color(0.035f, 0.055f, 0.09f, 0.9f);
-    private static readonly Color[] SkillColors =
-    {
-        new Color(0.17f, 0.72f, 0.95f),
-        new Color(0.69f, 0.39f, 0.98f),
-        new Color(0.98f, 0.57f, 0.2f)
-    };
-
     private PlayerVitals vitals;
     private PlayerSkillController skills;
     private GameObject canvasObject;
@@ -38,6 +31,7 @@ public sealed class PlayerHudController : MonoBehaviour
     private Text[] cooldownLabels;
     private Text[] skillNameLabels;
     private Text[] skillKeyLabels;
+    private Text[] inventorySkillNameLabels;
     private int[] lastDisplayedCooldown;
     private int lastHealth = -1;
     private int lastPotionCount = -1;
@@ -51,6 +45,7 @@ public sealed class PlayerHudController : MonoBehaviour
         cooldownLabels = new Text[3];
         skillNameLabels = new Text[3];
         skillKeyLabels = new Text[3];
+        inventorySkillNameLabels = new Text[3];
         lastDisplayedCooldown = new[] { -1, -1, -1 };
         inventoryPages = new GameObject[4];
         inventoryTabRects = new RectTransform[4];
@@ -153,15 +148,15 @@ public sealed class PlayerHudController : MonoBehaviour
     private void CreateHealthAndPotionHud(Transform parent)
     {
         RectTransform panel = CreateRect("HealthAndPotionPanel", parent, new Vector2(0.5f, 0f),
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(520f, 92f));
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(620f, 108f));
         AddImage(panel.gameObject, PanelColor);
 
-        CreateText("HealthTitle", panel, new Vector2(-68f, 68f), new Vector2(330f, 20f),
+        CreateText("HealthTitle", panel, new Vector2(-48f, 34f), new Vector2(420f, 24f),
             "체력", 16, Color.white, TextAnchor.MiddleLeft);
 
         RectTransform barBackground = CreateRect("HealthBarBackground", panel,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(-70f, 36f), new Vector2(330f, 24f));
+            new Vector2(0.5f, 0.5f), new Vector2(-48f, -8f), new Vector2(420f, 28f));
         AddImage(barBackground.gameObject, new Color(0.13f, 0.16f, 0.21f, 1f));
 
         RectTransform fillRect = CreateRect("HealthBarFill", barBackground, Vector2.zero, Vector2.one,
@@ -174,49 +169,45 @@ public sealed class PlayerHudController : MonoBehaviour
         healthFill.fillOrigin = (int)Image.OriginHorizontal.Left;
         healthFill.fillAmount = 1f;
 
-        healthLabel = CreateText("HealthValue", barBackground, Vector2.zero, new Vector2(330f, 24f),
+        healthLabel = CreateText("HealthValue", barBackground, Vector2.zero, new Vector2(420f, 28f),
             "100 / 100", 15, Color.white, TextAnchor.MiddleCenter);
 
         RectTransform potionPanel = CreateRect("PotionPanel", panel,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(182f, 46f), new Vector2(112f, 68f));
+            new Vector2(0.5f, 0.5f), new Vector2(238f, -8f), new Vector2(92f, 88f));
         AddImage(potionPanel.gameObject, new Color(0.09f, 0.12f, 0.17f, 1f));
 
         Image potionIcon = AddImage(CreateRect("PotionIcon", potionPanel,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(-24f, 3f), new Vector2(42f, 48f)).gameObject, Color.white);
+            new Vector2(0.5f, 0.5f), new Vector2(0f, 17f), new Vector2(34f, 40f)).gameObject, Color.white);
         potionIcon.sprite = potionSprite;
         potionIcon.preserveAspect = true;
 
-        potionCountLabel = CreateText("PotionCount", potionPanel, new Vector2(20f, 9f), new Vector2(52f, 28f),
-            "x3", 20, Color.white, TextAnchor.MiddleCenter);
-        CreateText("PotionKey", potionPanel, new Vector2(20f, -17f), new Vector2(52f, 22f),
-            "T", 14, new Color(0.72f, 0.79f, 0.88f), TextAnchor.MiddleCenter);
+        potionCountLabel = CreateText("PotionCount", potionPanel, new Vector2(0f, -22f), new Vector2(76f, 24f),
+            "x3", 18, Color.white, TextAnchor.MiddleCenter);
+        CreateText("PotionKey", potionPanel, new Vector2(0f, -39f), new Vector2(76f, 18f),
+            "T", 12, new Color(0.72f, 0.79f, 0.88f), TextAnchor.MiddleCenter);
     }
 
     private void CreateSkillHud(Transform parent)
     {
         RectTransform panel = CreateRect("SkillPanel", parent, new Vector2(1f, 0f), new Vector2(1f, 0f),
-            new Vector2(1f, 0f), new Vector2(-20f, 20f), new Vector2(286f, 108f));
+            new Vector2(1f, 0f), new Vector2(-28f, 34f), new Vector2(360f, 136f));
         AddImage(panel.gameObject, PanelColor);
-        CreateText("SkillPanelTitle", panel, new Vector2(-143f, 95f), new Vector2(260f, 22f),
+        CreateText("SkillPanelTitle", panel, new Vector2(0f, 48f), new Vector2(300f, 24f),
             "장착 스킬", 15, Color.white, TextAnchor.MiddleCenter);
 
         for (int i = 0; i < cooldownMasks.Length; i++)
         {
+            float x = -112f + i * 112f;
             RectTransform slot = CreateRect($"SkillSlot{i + 1}", panel,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(-238f + i * 88f, 48f), new Vector2(76f, 76f));
-            AddImage(slot.gameObject, new Color(0.08f, 0.1f, 0.15f, 1f));
+                new Vector2(0.5f, 0.5f), new Vector2(x, 2f), new Vector2(78f, 78f));
+            AddImage(slot.gameObject, new Color(0.25f, 0.34f, 0.44f, 1f));
 
-            RectTransform iconRect = CreateRect("SkillIcon", slot,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(50f, 50f));
-            AddImage(iconRect.gameObject, SkillColors[i]);
-
-            string numeral = i == 0 ? "I" : i == 1 ? "II" : "III";
-            CreateText("SkillIconLabel", iconRect, Vector2.zero, new Vector2(50f, 50f),
-                numeral, 22, Color.white, TextAnchor.MiddleCenter);
+            RectTransform iconRect = CreateRect("SkillIcon", slot, Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-6f, -6f));
+            AddImage(iconRect.gameObject, new Color(0.035f, 0.055f, 0.09f, 1f));
 
             RectTransform maskRect = CreateRect("CooldownMask", iconRect, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -227,14 +218,16 @@ public sealed class PlayerHudController : MonoBehaviour
             cooldownMasks[i].fillAmount = 0f;
             cooldownMasks[i].enabled = false;
 
-            cooldownLabels[i] = CreateText("Cooldown", iconRect, Vector2.zero, new Vector2(50f, 50f),
+            cooldownLabels[i] = CreateText("Cooldown", iconRect, Vector2.zero, new Vector2(66f, 66f),
                 string.Empty, 17, Color.white, TextAnchor.MiddleCenter);
             cooldownLabels[i].gameObject.SetActive(false);
 
-            skillNameLabels[i] = CreateText("SkillName", slot, new Vector2(0f, -25f), new Vector2(48f, 18f),
-                $"스킬 {i + 1}", 11, Color.white, TextAnchor.MiddleCenter);
-            skillKeyLabels[i] = CreateText("SkillKey", slot, new Vector2(28f, -25f), new Vector2(22f, 20f),
-                "Z", 12, new Color(1f, 0.85f, 0.44f), TextAnchor.MiddleCenter);
+            skillNameLabels[i] = CreateText("SkillName", iconRect, Vector2.zero, new Vector2(62f, 62f),
+                string.Empty, 13, Color.white, TextAnchor.MiddleCenter);
+            skillNameLabels[i].gameObject.SetActive(false);
+            skillKeyLabels[i] = CreateText("SkillKey", panel, new Vector2(x, -48f), new Vector2(78f, 18f),
+                skills != null ? skills.GetKeyName(i) : string.Empty, 12,
+                new Color(0.72f, 0.79f, 0.88f), TextAnchor.MiddleCenter);
         }
     }
 
@@ -300,20 +293,17 @@ public sealed class PlayerHudController : MonoBehaviour
             RectTransform slot = CreateRect($"EquippedSkill{i + 1}", equipmentPanel,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(-106f + i * 106f, 65f), new Vector2(86f, 92f));
-            AddImage(slot.gameObject, new Color(0.085f, 0.115f, 0.155f, 1f));
+            AddImage(slot.gameObject, new Color(0.25f, 0.34f, 0.44f, 1f));
 
-            RectTransform icon = CreateRect("SkillIcon", slot,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0f, 9f), new Vector2(48f, 48f));
-            AddImage(icon.gameObject, SkillColors[i]);
-            string numeral = i == 0 ? "I" : i == 1 ? "II" : "III";
-            CreateText("SkillGlyph", icon, Vector2.zero, new Vector2(48f, 48f),
-                numeral, 21, Color.white, TextAnchor.MiddleCenter);
-            CreateText("SkillName", slot, new Vector2(0f, -33f), new Vector2(82f, 18f),
-                skills != null ? skills.GetSkillName(i) : $"스킬 {i + 1}", 12,
+            RectTransform cell = CreateRect("SkillCell", slot, Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 9f), new Vector2(-8f, -22f));
+            AddImage(cell.gameObject, new Color(0.035f, 0.055f, 0.09f, 1f));
+            inventorySkillNameLabels[i] = CreateText("SkillName", cell, Vector2.zero, new Vector2(66f, 62f),
+                skills != null ? skills.GetSkillName(i) : string.Empty, 12,
                 new Color(0.88f, 0.92f, 0.96f), TextAnchor.MiddleCenter);
-            CreateText("SkillKey", slot, new Vector2(0f, -47f), new Vector2(82f, 16f),
-                skills != null ? skills.GetKeyName(i) : "", 11,
+            inventorySkillNameLabels[i].gameObject.SetActive(!string.IsNullOrEmpty(inventorySkillNameLabels[i].text));
+            CreateText("SkillKey", slot, new Vector2(0f, -38f), new Vector2(82f, 16f),
+                skills != null ? skills.GetKeyName(i) : string.Empty, 11,
                 new Color(0.43f, 0.75f, 0.83f), TextAnchor.MiddleCenter);
         }
 
@@ -425,10 +415,14 @@ public sealed class PlayerHudController : MonoBehaviour
             float duration = skills.GetCooldownDuration(i);
             float remaining = skills.GetCooldownRemaining(i);
             bool coolingDown = remaining > 0f;
-            cooldownMasks[i].enabled = coolingDown;
             cooldownMasks[i].fillAmount = duration > 0f ? remaining / duration : 0f;
-            skillNameLabels[i].text = skills.GetSkillName(i);
+            string skillName = skills.GetSkillName(i);
+            skillNameLabels[i].text = skillName;
+            skillNameLabels[i].gameObject.SetActive(!string.IsNullOrEmpty(skillName) && !coolingDown);
+            inventorySkillNameLabels[i].text = skillName;
+            inventorySkillNameLabels[i].gameObject.SetActive(!string.IsNullOrEmpty(skillName));
             skillKeyLabels[i].text = skills.GetKeyName(i);
+            cooldownMasks[i].enabled = coolingDown && skills.HasEquippedSkill(i);
 
             int displayedSeconds = coolingDown ? Mathf.CeilToInt(remaining) : 0;
             if (lastDisplayedCooldown[i] != displayedSeconds)
