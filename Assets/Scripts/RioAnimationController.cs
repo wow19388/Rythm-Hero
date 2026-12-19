@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(100)]
 public sealed class RioAnimationController : MonoBehaviour
 {
     private const int FrameWidth = 40;
@@ -31,9 +32,9 @@ public sealed class RioAnimationController : MonoBehaviour
     [SerializeField, Min(1f)] private float walkFramesPerSecond = 9f;
     [SerializeField, Min(1f)] private float attackFramesPerSecond = 12f;
 
-    private readonly Sprite[][] idleFrames = new Sprite[4][];
-    private readonly Sprite[][] walkFrames = new Sprite[4][];
-    private readonly Sprite[][] attackFrames = new Sprite[4][];
+    private Sprite[][] idleFrames;
+    private Sprite[][] walkFrames;
+    private Sprite[][] attackFrames;
 
     private Facing facing = Facing.Front;
     private Motion motion = Motion.Idle;
@@ -43,6 +44,10 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private void Awake()
     {
+        idleFrames = new Sprite[4][];
+        walkFrames = new Sprite[4][];
+        attackFrames = new Sprite[4][];
+
         if (movementController == null)
         {
             movementController = GetComponent<PlayerMovementController>();

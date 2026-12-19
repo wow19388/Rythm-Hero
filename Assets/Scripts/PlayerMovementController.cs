@@ -31,6 +31,11 @@ public sealed class PlayerMovementController : MonoBehaviour
         body.constraints = RigidbodyConstraints2D.FreezeRotation;
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
 
+        if (GetComponent<RioAnimationController>() == null)
+        {
+            gameObject.AddComponent<RioAnimationController>();
+        }
+
         if (visual == null)
         {
             visual = transform.Find("Rio Visual");
