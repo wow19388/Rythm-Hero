@@ -47,6 +47,12 @@ public sealed class PlayerAttackController : MonoBehaviour
         cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.deltaTime);
         UpdateAttackFeedback();
 
+        PlayerHudController hud = GetComponent<PlayerHudController>();
+        if (hud != null && hud.BlocksGameplayInput)
+        {
+            return;
+        }
+
         Mouse mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
         {

@@ -70,6 +70,15 @@ public sealed class PlayerMovementController : MonoBehaviour
 
     private void Update()
     {
+        PlayerHudController hud = GetComponent<PlayerHudController>();
+        if (hud != null && hud.BlocksGameplayInput)
+        {
+            movementInput = Vector2.zero;
+            tapMoveRemaining = 0f;
+            UpdateJump();
+            return;
+        }
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
         {

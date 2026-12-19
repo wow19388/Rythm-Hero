@@ -27,7 +27,8 @@ public sealed class PlayerSkillController : MonoBehaviour
         }
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
+        PlayerHudController hud = GetComponent<PlayerHudController>();
+        if (keyboard == null || (hud != null && hud.BlocksGameplayInput))
         {
             return;
         }

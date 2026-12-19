@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(-100)]
 public sealed class PlayerHudController : MonoBehaviour
 {
     private static readonly Color PanelColor = new Color(0.035f, 0.055f, 0.09f, 0.9f);
@@ -22,8 +23,14 @@ public sealed class PlayerHudController : MonoBehaviour
     private Image healthFill;
     private Text healthLabel;
     private Text potionCountLabel;
-    private Text inventoryDetails;
+    private Text inventoryPageTitle;
+    private Text inventoryPotionCountLabel;
     private GameObject inventoryPanel;
+    private RectTransform inventoryCloseRect;
+    private GameObject[] inventoryPages;
+    private RectTransform[] inventoryTabRects;
+    private Image[] inventoryTabImages;
+    private Text[] inventoryTabLabels;
     private Text skillActivationToast;
     private float toastRemaining;
 
@@ -36,6 +43,8 @@ public sealed class PlayerHudController : MonoBehaviour
     private int lastPotionCount = -1;
     private bool inventoryOpen;
 
+    public bool BlocksGameplayInput { get; private set; }
+
     private void Awake()
     {
         cooldownMasks = new Image[3];
@@ -43,6 +52,10 @@ public sealed class PlayerHudController : MonoBehaviour
         skillNameLabels = new Text[3];
         skillKeyLabels = new Text[3];
         lastDisplayedCooldown = new[] { -1, -1, -1 };
+        inventoryPages = new GameObject[4];
+        inventoryTabRects = new RectTransform[4];
+        inventoryTabImages = new Image[4];
+        inventoryTabLabels = new Text[4];
 
         vitals = GetComponent<PlayerVitals>();
         skills = GetComponent<PlayerSkillController>();
@@ -88,16 +101,23 @@ public sealed class PlayerHudController : MonoBehaviour
 
     private void Update()
     {
+        bool inventoryWasOpen = inventoryOpen;
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
         {
-            inventoryOpen = !inventoryOpen;
-            inventoryPanel.SetActive(inventoryOpen);
+            SetInventoryOpen(!inventoryOpen);
         }
+
+        Mouse mouse = Mouse.current;
+        if (inventoryOpen && mouse != null && mouse.leftButton.wasPressedThisFrame)
+        {
+            HandleInventoryClick(mouse.position.ReadValue());
+        }
+
+        BlocksGameplayInput = inventoryWasOpen || inventoryOpen;
 
         UpdateHealthAndPotion();
         UpdateSkillCooldowns();
-        UpdateInventoryDetails();
 
         if (toastRemaining > 0f)
         {
@@ -215,19 +235,129 @@ public sealed class PlayerHudController : MonoBehaviour
 
     private void CreateInventoryPanel(Transform parent)
     {
-        RectTransform panel = CreateRect("InventoryPanel", parent, new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 340f));
-        AddImage(panel.gameObject, new Color(0.025f, 0.035f, 0.06f, 0.97f));
-        CreateText("InventoryTitle", panel, new Vector2(0f, 132f), new Vector2(420f, 42f),
-            "보관함", 28, Color.white, TextAnchor.MiddleCenter);
-        CreateText("InventoryHint", panel, new Vector2(0f, 96f), new Vector2(420f, 24f),
-            "E 키로 닫기", 15, new Color(0.66f, 0.74f, 0.84f), TextAnchor.MiddleCenter);
-        CreateText("InventoryDetails", panel, new Vector2(0f, -5f), new Vector2(420f, 150f),
-            string.Empty, 19, Color.white, TextAnchor.MiddleCenter).alignment = TextAnchor.MiddleLeft;
+        RectTransform overlay = CreateRect("InventoryOverlay", parent, Vector2.zero, Vector2.one,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        AddImage(overlay.gameObject, new Color(0.008f, 0.016f, 0.028f, 0.78f));
 
-        inventoryDetails = panel.Find("InventoryDetails").GetComponent<Text>();
-        inventoryPanel = panel.gameObject;
+        RectTransform panel = CreateRect("InventoryWindow", overlay, new Vector2(0.5f, 0.5f),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 560f));
+        AddImage(panel.gameObject, new Color(0.035f, 0.055f, 0.082f, 0.98f));
+
+        RectTransform topAccent = CreateRect("TopAccent", panel, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), new Vector2(0f, 278f), new Vector2(960f, 4f));
+        AddImage(topAccent.gameObject, new Color(0.16f, 0.78f, 0.9f, 1f));
+
+        CreateText("InventoryEyebrow", panel, new Vector2(-400f, 250f), new Vector2(150f, 20f),
+            "PLAYER MENU", 12, new Color(0.43f, 0.75f, 0.83f), TextAnchor.MiddleLeft);
+        inventoryPageTitle = CreateText("InventoryTitle", panel, new Vector2(0f, 245f),
+            new Vector2(420f, 42f), "보관함", 26, Color.white, TextAnchor.MiddleCenter);
+
+        RectTransform closeButton = CreateRect("InventoryClose", panel, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), new Vector2(438f, 245f), new Vector2(38f, 38f));
+        AddImage(closeButton.gameObject, new Color(0.1f, 0.14f, 0.19f, 1f));
+        CreateText("CloseGlyph", closeButton, Vector2.zero, new Vector2(38f, 38f),
+            "×", 24, Color.white, TextAnchor.MiddleCenter);
+        inventoryCloseRect = closeButton;
+
+        inventoryPages[0] = CreateRect("InventoryPage", panel, Vector2.zero, Vector2.one,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).gameObject;
+        CreateInventoryContent(inventoryPages[0].transform);
+
+        string[] emptyTabNames = { "스킬", "장비", "설정" };
+        for (int i = 1; i < inventoryPages.Length; i++)
+        {
+            inventoryPages[i] = CreateRect($"EmptyPage{i}", panel, Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).gameObject;
+            inventoryPages[i].SetActive(false);
+        }
+
+        CreateInventoryTabs(panel, emptyTabNames);
+        inventoryPanel = overlay.gameObject;
+        SetInventoryTab(0);
         inventoryPanel.SetActive(false);
+    }
+
+    private void CreateInventoryContent(Transform page)
+    {
+        RectTransform equipmentPanel = CreateRect("EquipmentPanel", page, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), new Vector2(-282f, -5f), new Vector2(360f, 400f));
+        AddImage(equipmentPanel.gameObject, new Color(0.065f, 0.09f, 0.125f, 1f));
+        CreateText("EquipmentHeading", equipmentPanel, new Vector2(0f, 168f), new Vector2(320f, 30f),
+            "장착", 20, Color.white, TextAnchor.MiddleCenter);
+        CreateText("EquippedSkillsHeading", equipmentPanel, new Vector2(0f, 130f), new Vector2(320f, 24f),
+            "스킬 슬롯", 15, new Color(0.66f, 0.77f, 0.86f), TextAnchor.MiddleCenter);
+
+        for (int i = 0; i < 3; i++)
+        {
+            RectTransform slot = CreateRect($"EquippedSkill{i + 1}", equipmentPanel, Vector2.zero, Vector2.zero,
+                new Vector2(0.5f, 0.5f), new Vector2(-106f + i * 106f, 65f), new Vector2(86f, 92f));
+            AddImage(slot.gameObject, new Color(0.085f, 0.115f, 0.155f, 1f));
+
+            RectTransform icon = CreateRect("SkillIcon", slot, Vector2.zero, Vector2.zero,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 9f), new Vector2(48f, 48f));
+            AddImage(icon.gameObject, SkillColors[i]);
+            string numeral = i == 0 ? "I" : i == 1 ? "II" : "III";
+            CreateText("SkillGlyph", icon, Vector2.zero, new Vector2(48f, 48f),
+                numeral, 21, Color.white, TextAnchor.MiddleCenter);
+            CreateText("SkillName", slot, new Vector2(0f, -33f), new Vector2(82f, 18f),
+                skills != null ? skills.GetSkillName(i) : $"스킬 {i + 1}", 12,
+                new Color(0.88f, 0.92f, 0.96f), TextAnchor.MiddleCenter);
+            CreateText("SkillKey", slot, new Vector2(0f, -47f), new Vector2(82f, 16f),
+                skills != null ? skills.GetKeyName(i) : "", 11,
+                new Color(0.43f, 0.75f, 0.83f), TextAnchor.MiddleCenter);
+        }
+
+        CreateText("EquippedPotionHeading", equipmentPanel, new Vector2(0f, -28f), new Vector2(320f, 24f),
+            "포션 슬롯", 15, new Color(0.66f, 0.77f, 0.86f), TextAnchor.MiddleCenter);
+        RectTransform potionSlot = CreateRect("EquippedPotion", equipmentPanel, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), new Vector2(-42f, -112f), new Vector2(76f, 76f));
+        AddImage(potionSlot.gameObject, new Color(0.085f, 0.115f, 0.155f, 1f));
+        Image potionIcon = AddImage(CreateRect("PotionIcon", potionSlot, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 46f)).gameObject, Color.white);
+        potionIcon.sprite = potionSprite;
+        potionIcon.preserveAspect = true;
+        inventoryPotionCountLabel = CreateText("PotionCount", equipmentPanel, new Vector2(55f, -112f),
+            new Vector2(100f, 28f), $"x{vitals.PotionCount}", 18, Color.white, TextAnchor.MiddleLeft);
+        CreateText("PotionDescription", equipmentPanel, new Vector2(55f, -140f), new Vector2(120f, 24f),
+            "회복 포션 · T", 12, new Color(0.66f, 0.77f, 0.86f), TextAnchor.MiddleLeft);
+
+        RectTransform storagePanel = CreateRect("StoragePanel", page, Vector2.zero, Vector2.zero,
+            new Vector2(0.5f, 0.5f), new Vector2(218f, -5f), new Vector2(540f, 400f));
+        AddImage(storagePanel.gameObject, new Color(0.065f, 0.09f, 0.125f, 1f));
+        CreateText("StorageHeading", storagePanel, new Vector2(-140f, 168f), new Vector2(240f, 30f),
+            "보관함", 20, Color.white, TextAnchor.MiddleLeft);
+        CreateText("StorageCapacity", storagePanel, new Vector2(205f, 168f), new Vector2(100f, 24f),
+            "24 슬롯", 12, new Color(0.56f, 0.66f, 0.76f), TextAnchor.MiddleRight);
+
+        for (int row = 0; row < 4; row++)
+        {
+            for (int column = 0; column < 6; column++)
+            {
+                float x = -182.5f + column * 73f;
+                float y = 116f - row * 77f;
+                RectTransform cell = CreateRect($"EmptyStorageSlot_{row}_{column}", storagePanel,
+                    Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), new Vector2(x, y),
+                    new Vector2(66f, 66f));
+                AddImage(cell.gameObject, new Color(0.2f, 0.27f, 0.34f, 1f));
+                RectTransform inset = CreateRect("SlotInset", cell, Vector2.zero, Vector2.one,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-4f, -4f));
+                AddImage(inset.gameObject, new Color(0.035f, 0.052f, 0.073f, 1f));
+            }
+        }
+    }
+
+    private void CreateInventoryTabs(Transform parent, string[] otherTabNames)
+    {
+        string[] names = { "보관함", otherTabNames[0], otherTabNames[1], otherTabNames[2] };
+        for (int i = 0; i < inventoryTabRects.Length; i++)
+        {
+            RectTransform tab = CreateRect($"InventoryTab{i}", parent, Vector2.zero, Vector2.zero,
+                new Vector2(0.5f, 0.5f), new Vector2(-240f + i * 160f, -246f), new Vector2(144f, 42f));
+            inventoryTabImages[i] = AddImage(tab.gameObject, new Color(0.08f, 0.11f, 0.16f, 0.96f));
+            inventoryTabRects[i] = tab;
+            inventoryTabLabels[i] = CreateText("TabLabel", tab, Vector2.zero, new Vector2(144f, 42f),
+                names[i], 15, new Color(0.67f, 0.74f, 0.83f), TextAnchor.MiddleCenter);
+        }
     }
 
     private void CreateToast(Transform parent)
@@ -260,6 +390,10 @@ public sealed class PlayerHudController : MonoBehaviour
         if (lastPotionCount != vitals.PotionCount)
         {
             potionCountLabel.text = $"x{vitals.PotionCount}";
+            if (inventoryPotionCountLabel != null)
+            {
+                inventoryPotionCountLabel.text = $"x{vitals.PotionCount}";
+            }
             lastPotionCount = vitals.PotionCount;
         }
     }
@@ -291,20 +425,56 @@ public sealed class PlayerHudController : MonoBehaviour
         }
     }
 
-    private void UpdateInventoryDetails()
+    private void SetInventoryOpen(bool open)
     {
-        if (!inventoryOpen || vitals == null || skills == null)
+        inventoryOpen = open;
+        inventoryPanel.SetActive(open);
+    }
+
+    private void HandleInventoryClick(Vector2 screenPosition)
+    {
+        if (RectTransformUtility.RectangleContainsScreenPoint(inventoryCloseRect, screenPosition, null))
+        {
+            SetInventoryOpen(false);
+            return;
+        }
+
+        for (int i = 0; i < inventoryTabRects.Length; i++)
+        {
+            if (RectTransformUtility.RectangleContainsScreenPoint(inventoryTabRects[i], screenPosition, null))
+            {
+                SetInventoryTab(i);
+                return;
+            }
+        }
+    }
+
+    private void SetInventoryTab(int tabIndex)
+    {
+        if (tabIndex < 0 || tabIndex >= inventoryPages.Length)
         {
             return;
         }
 
-        inventoryDetails.text =
-            $"장착 스킬 (최대 3개)\n" +
-            $"Z  {skills.GetSkillName(0)}    쿨타임 {skills.GetCooldownDuration(0):0}초\n" +
-            $"X  {skills.GetSkillName(1)}    쿨타임 {skills.GetCooldownDuration(1):0}초\n" +
-            $"C  {skills.GetSkillName(2)}    쿨타임 {skills.GetCooldownDuration(2):0}초\n\n" +
-            $"회복 포션  x{vitals.PotionCount}\n" +
-            $"T 키 사용 · 체력 {vitals.PotionHealAmount} 회복";
+        for (int i = 0; i < inventoryPages.Length; i++)
+        {
+            inventoryPages[i].SetActive(i == tabIndex);
+            bool isSelected = i == tabIndex;
+            inventoryTabImages[i].color = isSelected
+                ? new Color(0.08f, 0.48f, 0.62f, 0.98f)
+                : new Color(0.08f, 0.11f, 0.16f, 0.96f);
+            inventoryTabLabels[i].color = isSelected
+                ? Color.white
+                : new Color(0.67f, 0.74f, 0.83f, 1f);
+        }
+
+        inventoryPageTitle.text = tabIndex switch
+        {
+            1 => "스킬",
+            2 => "장비",
+            3 => "설정",
+            _ => "보관함"
+        };
     }
 
     private void RefreshStaticLabels()

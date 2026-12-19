@@ -20,7 +20,8 @@ public sealed class PlayerVitals : MonoBehaviour, IDamageable
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.tKey.wasPressedThisFrame)
+        PlayerHudController hud = GetComponent<PlayerHudController>();
+        if (keyboard != null && !(hud != null && hud.BlocksGameplayInput) && keyboard.tKey.wasPressedThisFrame)
         {
             UsePotion();
         }
