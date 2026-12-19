@@ -159,7 +159,8 @@ public sealed class PlayerHudController : MonoBehaviour
         CreateText("HealthTitle", panel, new Vector2(-68f, 68f), new Vector2(330f, 20f),
             "체력", 16, Color.white, TextAnchor.MiddleLeft);
 
-        RectTransform barBackground = CreateRect("HealthBarBackground", panel, Vector2.zero, Vector2.zero,
+        RectTransform barBackground = CreateRect("HealthBarBackground", panel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(-70f, 36f), new Vector2(330f, 24f));
         AddImage(barBackground.gameObject, new Color(0.13f, 0.16f, 0.21f, 1f));
 
@@ -176,11 +177,13 @@ public sealed class PlayerHudController : MonoBehaviour
         healthLabel = CreateText("HealthValue", barBackground, Vector2.zero, new Vector2(330f, 24f),
             "100 / 100", 15, Color.white, TextAnchor.MiddleCenter);
 
-        RectTransform potionPanel = CreateRect("PotionPanel", panel, Vector2.zero, Vector2.zero,
+        RectTransform potionPanel = CreateRect("PotionPanel", panel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(182f, 46f), new Vector2(112f, 68f));
         AddImage(potionPanel.gameObject, new Color(0.09f, 0.12f, 0.17f, 1f));
 
-        Image potionIcon = AddImage(CreateRect("PotionIcon", potionPanel, Vector2.zero, Vector2.zero,
+        Image potionIcon = AddImage(CreateRect("PotionIcon", potionPanel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(-24f, 3f), new Vector2(42f, 48f)).gameObject, Color.white);
         potionIcon.sprite = potionSprite;
         potionIcon.preserveAspect = true;
@@ -201,11 +204,13 @@ public sealed class PlayerHudController : MonoBehaviour
 
         for (int i = 0; i < cooldownMasks.Length; i++)
         {
-            RectTransform slot = CreateRect($"SkillSlot{i + 1}", panel, Vector2.zero, Vector2.zero,
+            RectTransform slot = CreateRect($"SkillSlot{i + 1}", panel,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(-238f + i * 88f, 48f), new Vector2(76f, 76f));
             AddImage(slot.gameObject, new Color(0.08f, 0.1f, 0.15f, 1f));
 
-            RectTransform iconRect = CreateRect("SkillIcon", slot, Vector2.zero, Vector2.zero,
+            RectTransform iconRect = CreateRect("SkillIcon", slot,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(50f, 50f));
             AddImage(iconRect.gameObject, SkillColors[i]);
 
@@ -243,7 +248,8 @@ public sealed class PlayerHudController : MonoBehaviour
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 560f));
         AddImage(panel.gameObject, new Color(0.035f, 0.055f, 0.082f, 0.98f));
 
-        RectTransform topAccent = CreateRect("TopAccent", panel, Vector2.zero, Vector2.zero,
+        RectTransform topAccent = CreateRect("TopAccent", panel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(0f, 278f), new Vector2(960f, 4f));
         AddImage(topAccent.gameObject, new Color(0.16f, 0.78f, 0.9f, 1f));
 
@@ -252,7 +258,8 @@ public sealed class PlayerHudController : MonoBehaviour
         inventoryPageTitle = CreateText("InventoryTitle", panel, new Vector2(0f, 245f),
             new Vector2(420f, 42f), "보관함", 26, Color.white, TextAnchor.MiddleCenter);
 
-        RectTransform closeButton = CreateRect("InventoryClose", panel, Vector2.zero, Vector2.zero,
+        RectTransform closeButton = CreateRect("InventoryClose", panel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(438f, 245f), new Vector2(38f, 38f));
         AddImage(closeButton.gameObject, new Color(0.1f, 0.14f, 0.19f, 1f));
         CreateText("CloseGlyph", closeButton, Vector2.zero, new Vector2(38f, 38f),
@@ -279,7 +286,8 @@ public sealed class PlayerHudController : MonoBehaviour
 
     private void CreateInventoryContent(Transform page)
     {
-        RectTransform equipmentPanel = CreateRect("EquipmentPanel", page, Vector2.zero, Vector2.zero,
+        RectTransform equipmentPanel = CreateRect("EquipmentPanel", page,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(-282f, -5f), new Vector2(360f, 400f));
         AddImage(equipmentPanel.gameObject, new Color(0.065f, 0.09f, 0.125f, 1f));
         CreateText("EquipmentHeading", equipmentPanel, new Vector2(0f, 168f), new Vector2(320f, 30f),
@@ -289,11 +297,13 @@ public sealed class PlayerHudController : MonoBehaviour
 
         for (int i = 0; i < 3; i++)
         {
-            RectTransform slot = CreateRect($"EquippedSkill{i + 1}", equipmentPanel, Vector2.zero, Vector2.zero,
+            RectTransform slot = CreateRect($"EquippedSkill{i + 1}", equipmentPanel,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(-106f + i * 106f, 65f), new Vector2(86f, 92f));
             AddImage(slot.gameObject, new Color(0.085f, 0.115f, 0.155f, 1f));
 
-            RectTransform icon = CreateRect("SkillIcon", slot, Vector2.zero, Vector2.zero,
+            RectTransform icon = CreateRect("SkillIcon", slot,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 9f), new Vector2(48f, 48f));
             AddImage(icon.gameObject, SkillColors[i]);
             string numeral = i == 0 ? "I" : i == 1 ? "II" : "III";
@@ -309,10 +319,12 @@ public sealed class PlayerHudController : MonoBehaviour
 
         CreateText("EquippedPotionHeading", equipmentPanel, new Vector2(0f, -28f), new Vector2(320f, 24f),
             "포션 슬롯", 15, new Color(0.66f, 0.77f, 0.86f), TextAnchor.MiddleCenter);
-        RectTransform potionSlot = CreateRect("EquippedPotion", equipmentPanel, Vector2.zero, Vector2.zero,
+        RectTransform potionSlot = CreateRect("EquippedPotion", equipmentPanel,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(-42f, -112f), new Vector2(76f, 76f));
         AddImage(potionSlot.gameObject, new Color(0.085f, 0.115f, 0.155f, 1f));
-        Image potionIcon = AddImage(CreateRect("PotionIcon", potionSlot, Vector2.zero, Vector2.zero,
+        Image potionIcon = AddImage(CreateRect("PotionIcon", potionSlot,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 46f)).gameObject, Color.white);
         potionIcon.sprite = potionSprite;
         potionIcon.preserveAspect = true;
@@ -321,7 +333,8 @@ public sealed class PlayerHudController : MonoBehaviour
         CreateText("PotionDescription", equipmentPanel, new Vector2(55f, -140f), new Vector2(120f, 24f),
             "회복 포션 · T", 12, new Color(0.66f, 0.77f, 0.86f), TextAnchor.MiddleLeft);
 
-        RectTransform storagePanel = CreateRect("StoragePanel", page, Vector2.zero, Vector2.zero,
+        RectTransform storagePanel = CreateRect("StoragePanel", page,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(218f, -5f), new Vector2(540f, 400f));
         AddImage(storagePanel.gameObject, new Color(0.065f, 0.09f, 0.125f, 1f));
         CreateText("StorageHeading", storagePanel, new Vector2(-140f, 168f), new Vector2(240f, 30f),
@@ -336,7 +349,8 @@ public sealed class PlayerHudController : MonoBehaviour
                 float x = -182.5f + column * 73f;
                 float y = 116f - row * 77f;
                 RectTransform cell = CreateRect($"EmptyStorageSlot_{row}_{column}", storagePanel,
-                    Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), new Vector2(x, y),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0.5f, 0.5f), new Vector2(x, y),
                     new Vector2(66f, 66f));
                 AddImage(cell.gameObject, new Color(0.2f, 0.27f, 0.34f, 1f));
                 RectTransform inset = CreateRect("SlotInset", cell, Vector2.zero, Vector2.one,
@@ -351,7 +365,8 @@ public sealed class PlayerHudController : MonoBehaviour
         string[] names = { "보관함", otherTabNames[0], otherTabNames[1], otherTabNames[2] };
         for (int i = 0; i < inventoryTabRects.Length; i++)
         {
-            RectTransform tab = CreateRect($"InventoryTab{i}", parent, Vector2.zero, Vector2.zero,
+            RectTransform tab = CreateRect($"InventoryTab{i}", parent,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(-240f + i * 160f, -246f), new Vector2(144f, 42f));
             inventoryTabImages[i] = AddImage(tab.gameObject, new Color(0.08f, 0.11f, 0.16f, 0.96f));
             inventoryTabRects[i] = tab;
@@ -520,7 +535,8 @@ public sealed class PlayerHudController : MonoBehaviour
     private Text CreateText(string objectName, Transform parent, Vector2 anchoredPosition,
         Vector2 size, string value, int fontSize, Color color, TextAnchor alignment)
     {
-        return CreateText(objectName, parent, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f),
+        return CreateText(objectName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0.5f, 0.5f),
             anchoredPosition, size, value, fontSize, color, alignment);
     }
 
