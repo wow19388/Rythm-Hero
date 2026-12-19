@@ -46,11 +46,6 @@ public sealed class PlayerMovementController : MonoBehaviour
             gameObject.AddComponent<PlayerSkillController>();
         }
 
-        if (GetComponent<PlayerHudController>() == null)
-        {
-            gameObject.AddComponent<PlayerHudController>();
-        }
-
         if (visual == null)
         {
             visual = transform.Find("Rio Visual");
