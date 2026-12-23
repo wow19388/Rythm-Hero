@@ -10492,7 +10492,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: I
+  m_Text: R
 --- !u!222 &91000024
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10571,7 +10571,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: O
+  m_Text: F
 --- !u!222 &91000034
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10650,7 +10650,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: P
+  m_Text: V
 --- !u!222 &91000044
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10729,7 +10729,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: I
+  m_Text: R
 --- !u!222 &91000054
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10808,7 +10808,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: O
+  m_Text: F
 --- !u!222 &91000064
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10887,7 +10887,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: P
+  m_Text: V
 --- !u!222 &91000074
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10966,7 +10966,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: I
+  m_Text: R
 --- !u!222 &91000084
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11045,7 +11045,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: O
+  m_Text: F
 --- !u!222 &91000094
 CanvasRenderer:
   m_ObjectHideFlags: 0

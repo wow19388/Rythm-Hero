@@ -56,7 +56,7 @@ public sealed class PlayerSkillController : MonoBehaviour
     };
 
     public float GetBeatTime(int beat) => Mathf.Lerp(0.6f, 2.65f, (float)beat / (beatCount - 1));
-    public char GetBeatKey(int beat) => "IOP"[beatKeys[beat]];
+    public char GetBeatKey(int beat) => "RFV"[beatKeys[beat]];
 
     private void Awake()
     {
@@ -132,16 +132,16 @@ public sealed class PlayerSkillController : MonoBehaviour
             return;
         }
 
-        bool iPressed = keyboard.iKey.wasPressedThisFrame;
-        bool oPressed = keyboard.oKey.wasPressedThisFrame;
-        bool pPressed = keyboard.pKey.wasPressedThisFrame;
-        int pressCount = (iPressed ? 1 : 0) + (oPressed ? 1 : 0) + (pPressed ? 1 : 0);
+        bool rPressed = keyboard.rKey.wasPressedThisFrame;
+        bool fPressed = keyboard.fKey.wasPressedThisFrame;
+        bool vPressed = keyboard.vKey.wasPressedThisFrame;
+        int pressCount = (rPressed ? 1 : 0) + (fPressed ? 1 : 0) + (vPressed ? 1 : 0);
         if (pressCount == 0)
         {
             return;
         }
 
-        int key = iPressed ? 0 : oPressed ? 1 : 2;
+        int key = rPressed ? 0 : fPressed ? 1 : 2;
         if (pressCount != 1 || key != beatKeys[nextBeat] || offset < -hitWindow)
         {
             FailRhythm("키와 박자를 맞춰 주세요");
