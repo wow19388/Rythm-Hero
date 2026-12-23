@@ -46,6 +46,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
 
     private void Start()
     {
+        if (player == null) player = GameObject.FindWithTag("Player");
         if (player != null) target = player.GetComponent<PlayerVitals>();
     }
 
