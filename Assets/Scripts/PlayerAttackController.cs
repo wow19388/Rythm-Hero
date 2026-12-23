@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public sealed class PlayerAttackController : MonoBehaviour
 {
     [Header("Unarmed Attack")]
-    [SerializeField, Min(0f)] private float damage = 1f;
+    [SerializeField, Min(0f)] private float damage = 20f;
     [SerializeField, Min(0.1f)] private float attackRange = 1.1f;
     [SerializeField, Min(0f)] private float attackCooldown = 0.35f;
     [SerializeField] private LayerMask attackableLayers = ~0;
@@ -20,8 +20,11 @@ public sealed class PlayerAttackController : MonoBehaviour
     private Vector3 originalVisualScale;
     private float cooldownRemaining;
     private float feedbackRemaining;
+    private Sprite noteSprite;
+    private PlayerVitals vitals;
 
     public event System.Action<Vector2> AttackStarted;
+    public event System.Action<Vector2> NoteFired;
 
     private void Awake()
     {
@@ -42,24 +45,51 @@ public sealed class PlayerAttackController : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        vitals = GetComponent<PlayerVitals>();
+    }
+
     private void Update()
     {
         cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.deltaTime);
         UpdateAttackFeedback();
 
         PlayerHudController hud = GetComponent<PlayerHudController>();
-        if (hud != null && hud.BlocksGameplayInput)
+        if ((hud != null && hud.BlocksGameplayInput) || (vitals != null && vitals.CurrentHealth <= 0))
         {
             return;
         }
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+        if (mouse == null)
         {
             return;
         }
 
-        TryAttack(GetAimDirection(mouse));
+        if (mouse.leftButton.wasPressedThisFrame)
+            TryAttack(GetAimDirection(mouse, transform.position));
+        if (mouse.rightButton.wasPressedThisFrame)
+            FireNote(mouse);
+    }
+
+    private void FireNote(Mouse mouse)
+    {
+        if (noteSprite == null) noteSprite = Resources.Load<Sprite>("NoteProjectile");
+        if (noteSprite == null) return;
+
+        Vector3 origin = transform.position + Vector3.up * 0.28f;
+        Vector2 direction = GetAimDirection(mouse, origin);
+        if (direction.sqrMagnitude < 0.0001f) direction = transform.right;
+        direction.Normalize();
+
+        GameObject note = new GameObject("Note Projectile");
+        note.transform.position = origin;
+        SpriteRenderer renderer = note.AddComponent<SpriteRenderer>();
+        renderer.sprite = noteSprite;
+        renderer.sortingOrder = 10;
+        note.AddComponent<NoteProjectile>().Launch(transform, direction, attackableLayers);
+        NoteFired?.Invoke(direction);
     }
 
     private void OnDisable()
@@ -113,7 +143,7 @@ public sealed class PlayerAttackController : MonoBehaviour
         return true;
     }
 
-    private Vector2 GetAimDirection(Mouse mouse)
+    private Vector2 GetAimDirection(Mouse mouse, Vector3 origin)
     {
         Camera aimCamera = Camera.main;
         if (aimCamera == null)
@@ -121,11 +151,10 @@ public sealed class PlayerAttackController : MonoBehaviour
             return transform.right;
         }
 
-        Vector2 screenPosition = mouse.position.ReadValue();
-        float cameraDepth = Mathf.Abs(aimCamera.transform.position.z - transform.position.z);
-        Vector3 mouseWorldPosition = aimCamera.ScreenToWorldPoint(
-            new Vector3(screenPosition.x, screenPosition.y, cameraDepth));
-        return (Vector2)(mouseWorldPosition - transform.position);
+        Ray ray = aimCamera.ScreenPointToRay(mouse.position.ReadValue());
+        return new Plane(Vector3.forward, origin).Raycast(ray, out float distance)
+            ? (Vector2)(ray.GetPoint(distance) - origin)
+            : (Vector2)transform.right;
     }
 
     private void ShowAttackFeedback()

@@ -87,14 +87,22 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (attackController != null) attackController.AttackStarted -= PlayMelee;
+        if (attackController != null)
+        {
+            attackController.AttackStarted -= PlayMelee;
+            attackController.NoteFired -= PlayRanged;
+        }
         if (skills != null) skills.SkillActivated -= PlaySkill;
         playingAction = false;
     }
 
     private void Subscribe()
     {
-        if (attackController != null) attackController.AttackStarted += PlayMelee;
+        if (attackController != null)
+        {
+            attackController.AttackStarted += PlayMelee;
+            attackController.NoteFired += PlayRanged;
+        }
         if (skills != null) skills.SkillActivated += PlaySkill;
     }
 
@@ -155,12 +163,9 @@ public sealed class RioAnimationController : MonoBehaviour
         PlayAction(Motion.Melee, GetFacing(direction));
     }
 
-    private void PlaySkill(int slot)
-    {
-        Vector2 direction = skills.LastCastDirection;
-        Motion cast = skills.IsNoteSkill(slot) ? Motion.Ranged : Motion.Skill;
-        PlayAction(cast, direction.sqrMagnitude > 0.001f ? GetFacing(direction) : facing);
-    }
+    private void PlayRanged(Vector2 direction) => PlayAction(Motion.Ranged, GetFacing(direction));
+
+    private void PlaySkill(int slot) => PlayAction(Motion.Skill, facing);
 
     public void PlayDown() => PlayAction(Motion.Down, facing);
 

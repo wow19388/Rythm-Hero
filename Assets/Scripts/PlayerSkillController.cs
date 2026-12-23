@@ -17,18 +17,14 @@ public sealed class PlayerSkillController : MonoBehaviour
     private const int SkillSlotCount = 3;
     public const float RhythmDuration = 3f;
     public const int MaxRhythmBeats = 8;
-    private const string NoteSkillName = "음표 발사";
-    private const float NoteSpeed = 8f;
-    private const float NoteLifetime = 1.5f;
 
-    [SerializeField, Min(0f)] private float firstSkillCooldown = 1f;
+    [SerializeField, Min(0f)] private float firstSkillCooldown = 8f;
     [SerializeField, Min(0f)] private float secondSkillCooldown = 10f;
     [SerializeField, Min(0f)] private float thirdSkillCooldown = 12f;
-    [SerializeField] private string[] equippedSkillNames = { NoteSkillName, "", "" };
+    [SerializeField] private string[] equippedSkillNames = new string[SkillSlotCount];
     [SerializeField] private SkillRarity[] equippedSkillRarities = new SkillRarity[SkillSlotCount];
 
     private float[] cooldownRemaining;
-    private Sprite noteSprite;
     private readonly int[] beatKeys = new int[MaxRhythmBeats];
     private int rhythmSlot = -1;
     private int beatCount;
@@ -39,7 +35,6 @@ public sealed class PlayerSkillController : MonoBehaviour
     public event Action<int> SkillActivated;
     public event Action<string> RhythmFailed;
     public bool IsRhythmActive => rhythmSlot >= 0;
-    public Vector2 LastCastDirection { get; private set; }
     public int RhythmBeatCount => beatCount;
     public int NextRhythmBeat => nextBeat;
     public float RhythmElapsed => (float)(Time.unscaledTimeAsDouble - rhythmStart);
@@ -165,70 +160,13 @@ public sealed class PlayerSkillController : MonoBehaviour
 
     private void ActivateSkill(int slot)
     {
-        LastCastDirection = Vector2.zero;
-        if (IsNoteSkill(slot) && !TryLaunchNote())
-        {
-            RhythmFailed?.Invoke("음표를 발사할 방향을 지정해 주세요");
-            return;
-        }
-
         cooldownRemaining[slot] = GetCooldownDuration(slot);
         SkillActivated?.Invoke(slot);
     }
 
-    public bool IsNoteSkill(int slot) => GetSkillName(slot) == NoteSkillName;
-
     private void OnDisable()
     {
         rhythmSlot = -1;
-    }
-
-    private bool TryLaunchNote()
-    {
-        Mouse mouse = Mouse.current;
-        Camera aimCamera = Camera.main;
-        if (mouse == null || aimCamera == null)
-        {
-            return false;
-        }
-
-        Vector3 origin = transform.position;
-        Ray aimRay = aimCamera.ScreenPointToRay(mouse.position.ReadValue());
-        Plane playPlane = new Plane(Vector3.forward, origin);
-        if (!playPlane.Raycast(aimRay, out float distance))
-        {
-            return false;
-        }
-
-        Vector2 direction = aimRay.GetPoint(distance) - origin;
-        if (direction.sqrMagnitude < 0.0001f)
-        {
-            return false;
-        }
-        direction.Normalize();
-
-        if (noteSprite == null)
-        {
-            noteSprite = Resources.Load<Sprite>("NoteProjectile");
-            if (noteSprite == null)
-            {
-                return false;
-            }
-        }
-
-        GameObject note = new GameObject("Note Projectile");
-        note.transform.position = origin + (Vector3)(direction * 0.25f);
-        SpriteRenderer renderer = note.AddComponent<SpriteRenderer>();
-        renderer.sprite = noteSprite;
-        renderer.sortingOrder = 10;
-
-        Rigidbody2D body = note.AddComponent<Rigidbody2D>();
-        body.bodyType = RigidbodyType2D.Kinematic;
-        body.interpolation = RigidbodyInterpolation2D.Interpolate;
-        body.linearVelocity = direction * NoteSpeed;
-        LastCastDirection = direction;
-        Destroy(note, NoteLifetime);
-        return true;
     }
 
     public bool HasEquippedSkill(int slot)
@@ -265,7 +203,7 @@ public sealed class PlayerSkillController : MonoBehaviour
     }
 
     private SkillRarity GetRarity(int slot) =>
-        HasEquippedSkill(slot) && GetSkillName(slot) != NoteSkillName
+        HasEquippedSkill(slot)
             ? (SkillRarity)Mathf.Clamp((int)equippedSkillRarities[slot], 0, 5)
             : SkillRarity.Common;
 
