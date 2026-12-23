@@ -6,6 +6,7 @@ public sealed class RioAnimationController : MonoBehaviour
     private const int FrameWidth = 128;
     private const int FrameHeight = 112;
     private const float PixelsPerUnit = 120f;
+    private const int FrontDirection = 0;
     private static readonly Vector2 FramePivot = new Vector2(0.5f, 3f / FrameHeight);
     private static readonly string[] Directions = { "front", "back", "left", "right" };
 
@@ -112,7 +113,7 @@ public sealed class RioAnimationController : MonoBehaviour
             nextMotion = Motion.Vertical;
         else if (skills != null && skills.IsRhythmActive)
             nextMotion = Motion.Beat;
-        else if (moving)
+        else if (moving && direction != FrontDirection)
             nextMotion = Motion.Walk;
 
         if (nextMotion != motion || direction != facing)
@@ -246,7 +247,7 @@ public sealed class RioAnimationController : MonoBehaviour
     {
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
             return direction.x < 0f ? 2 : 3;
-        return direction.y >= 0f ? 1 : 0;
+        return direction.y >= 0f ? 1 : FrontDirection;
     }
 
     private void OnDestroy()
