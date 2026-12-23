@@ -179,7 +179,7 @@ MonoBehaviour:
   attackRange: 3.5
   detectionRange: 5.5
   moveSpeed: 2
-  laserLength: 4.3
+  laserLength: 10
   player: {fileID: 0}
   healthFill: {fileID: 92000119}
   laserMuzzle: {fileID: 92000122}

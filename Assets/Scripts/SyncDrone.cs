@@ -8,6 +8,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
     private const float PixelsPerUnit = 56f;
     private const int AttackHitFrame = 2;
     private const float LaserParticleSpacing = 0.025f;
+    private const int MaxLaserSegments = 400;
 
     private enum Motion { Idle, Attack, Hurt, Shutdown }
 
@@ -17,7 +18,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float attackRange = 3.5f;
     [SerializeField, Min(0f)] private float detectionRange = 5.5f;
     [SerializeField, Min(0f)] private float moveSpeed = 2f;
-    [SerializeField, Min(0.1f)] private float laserLength = 4.3f;
+    [SerializeField, Min(0.1f)] private float laserLength = 10f;
     [SerializeField] private GameObject player;
     [SerializeField] private Image healthFill;
     [SerializeField] private Transform laserMuzzle;
@@ -114,7 +115,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.startSpeed = 0f;
         main.gravityModifier = 0f;
-        main.maxParticles = 512;
+        main.maxParticles = 2 * (MaxLaserSegments + 1) + 1;
 
         var emission = laserParticles.emission;
         emission.enabled = false;
@@ -142,7 +143,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
             if (direction == Vector3.zero) direction = Vector3.right;
             Vector3 beam = direction * laserLength;
 
-            int segments = Mathf.Clamp(Mathf.CeilToInt(laserLength / LaserParticleSpacing), 1, 240);
+            int segments = Mathf.Clamp(Mathf.CeilToInt(laserLength / LaserParticleSpacing), 1, MaxLaserSegments);
             for (int i = 0; i <= segments; i++)
             {
                 Vector3 point = origin + beam * (i / (float)segments);
