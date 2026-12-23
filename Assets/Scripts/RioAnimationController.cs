@@ -7,6 +7,8 @@ public sealed class RioAnimationController : MonoBehaviour
     private const int FrameHeight = 112;
     private const float PixelsPerUnit = 120f;
     private const int FrontDirection = 0;
+    private const int LeftDirection = 2;
+    private const int RightDirection = 3;
     private static readonly Vector2 FramePivot = new Vector2(0.5f, 3f / FrameHeight);
     private static readonly string[] Directions = { "front", "back", "left", "right" };
 
@@ -32,6 +34,7 @@ public sealed class RioAnimationController : MonoBehaviour
     private int lastHealth;
     private int lastPotionCount;
     private int facing;
+    private int lastHorizontalDirection = RightDirection;
     private Motion motion;
     private int frameIndex;
     private float frameTimer;
@@ -97,6 +100,11 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private void LateUpdate()
     {
+        Vector2 movement = movementController != null ? movementController.CurrentMovementInput : Vector2.zero;
+        int previousHorizontalDirection = lastHorizontalDirection;
+        if (Mathf.Abs(movement.x) > 0.001f)
+            lastHorizontalDirection = movement.x < 0f ? LeftDirection : RightDirection;
+
         UpdateVitalsMotion();
         if (playingAction)
         {
@@ -104,7 +112,6 @@ public sealed class RioAnimationController : MonoBehaviour
             return;
         }
 
-        Vector2 movement = movementController != null ? movementController.CurrentMovementInput : Vector2.zero;
         bool moving = movement.sqrMagnitude > 0.001f;
         int direction = moving ? GetFacing(movement) : facing;
         Motion nextMotion = Motion.Idle;
@@ -113,10 +120,12 @@ public sealed class RioAnimationController : MonoBehaviour
             nextMotion = Motion.Vertical;
         else if (skills != null && skills.IsRhythmActive)
             nextMotion = Motion.Beat;
-        else if (moving && direction != FrontDirection)
+        else if (moving)
             nextMotion = Motion.Walk;
 
-        if (nextMotion != motion || direction != facing)
+        bool frontWalkChanged = nextMotion == Motion.Walk && direction == FrontDirection &&
+                                previousHorizontalDirection != lastHorizontalDirection;
+        if (nextMotion != motion || direction != facing || frontWalkChanged)
             SetMotion(nextMotion, direction);
         else
             AdvanceAnimation(loop: true);
@@ -170,13 +179,13 @@ public sealed class RioAnimationController : MonoBehaviour
         facing = direction;
         frameIndex = 0;
         frameTimer = 0f;
-        Sprite[] frames = animations[(int)motion][facing];
+        Sprite[] frames = GetCurrentFrames();
         if (frames != null) spriteRenderer.sprite = frames[0];
     }
 
     private void AdvanceAnimation(bool loop)
     {
-        Sprite[] frames = animations[(int)motion][facing];
+        Sprite[] frames = GetCurrentFrames();
         if (frames == null)
         {
             playingAction = false;
@@ -243,10 +252,18 @@ public sealed class RioAnimationController : MonoBehaviour
         }
     }
 
+    private Sprite[] GetCurrentFrames()
+    {
+        int frameDirection = motion == Motion.Walk && facing == FrontDirection
+            ? lastHorizontalDirection
+            : facing;
+        return animations[(int)motion][frameDirection];
+    }
+
     private static int GetFacing(Vector2 direction)
     {
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
-            return direction.x < 0f ? 2 : 3;
+            return direction.x < 0f ? LeftDirection : RightDirection;
         return direction.y >= 0f ? 1 : FrontDirection;
     }
 
