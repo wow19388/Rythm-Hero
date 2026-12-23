@@ -11,7 +11,7 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private enum Motion
     {
-        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death
+        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death, VerticalRun
     }
 
     [Header("Player References")]
@@ -24,7 +24,7 @@ public sealed class RioAnimationController : MonoBehaviour
     [SerializeField, Min(1f)] private float walkFramesPerSecond = 9f;
     [SerializeField, Min(1f)] private float attackFramesPerSecond = 12f;
 
-    private readonly Sprite[][][] animations = new Sprite[9][][];
+    private readonly Sprite[][][] animations = new Sprite[(int)Motion.VerticalRun + 1][][];
     private PlayerSkillController skills;
     private PlayerVitals vitals;
     private int lastHealth;
@@ -50,6 +50,7 @@ public sealed class RioAnimationController : MonoBehaviour
         LoadAnimation(Motion.Idle, "idle");
         LoadAnimation(Motion.Walk, "walk");
         LoadAnimation(Motion.Vertical, "vertical");
+        LoadAnimation(Motion.VerticalRun, "run");
         LoadAnimation(Motion.Beat, "beat");
         LoadAnimation(Motion.Melee, "attack");
         LoadAnimation(Motion.Skill, "skill");
@@ -109,7 +110,7 @@ public sealed class RioAnimationController : MonoBehaviour
         else if (skills != null && skills.IsRhythmActive)
             nextMotion = Motion.Beat;
         else if (moving)
-            nextMotion = direction < 2 ? Motion.Vertical : Motion.Walk;
+            nextMotion = direction < 2 ? Motion.VerticalRun : Motion.Walk;
 
         if (nextMotion != motion || direction != facing)
             SetMotion(nextMotion, direction);
@@ -196,6 +197,7 @@ public sealed class RioAnimationController : MonoBehaviour
     {
         Motion.Idle => idleFramesPerSecond,
         Motion.Walk or Motion.Vertical => walkFramesPerSecond,
+        Motion.VerticalRun => 14f,
         Motion.Melee => attackFramesPerSecond,
         Motion.Beat => 8f,
         Motion.Skill => 10f,
