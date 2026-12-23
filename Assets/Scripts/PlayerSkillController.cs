@@ -5,13 +5,17 @@ using UnityEngine.InputSystem;
 public sealed class PlayerSkillController : MonoBehaviour
 {
     private const int SkillSlotCount = 3;
+    private const string NoteSkillName = "음표 발사";
+    private const float NoteSpeed = 8f;
+    private const float NoteLifetime = 1.5f;
 
-    [SerializeField, Min(0f)] private float firstSkillCooldown = 8f;
+    [SerializeField, Min(0f)] private float firstSkillCooldown = 1f;
     [SerializeField, Min(0f)] private float secondSkillCooldown = 10f;
     [SerializeField, Min(0f)] private float thirdSkillCooldown = 12f;
-    [SerializeField] private string[] equippedSkillNames = new string[SkillSlotCount];
+    [SerializeField] private string[] equippedSkillNames = { NoteSkillName, "", "" };
 
     private float[] cooldownRemaining;
+    private Sprite noteSprite;
 
     public event Action<int> SkillActivated;
 
@@ -55,8 +59,60 @@ public sealed class PlayerSkillController : MonoBehaviour
             return false;
         }
 
+        if (GetSkillName(slot) == NoteSkillName && !TryLaunchNote())
+        {
+            return false;
+        }
+
         cooldownRemaining[slot] = GetCooldownDuration(slot);
         SkillActivated?.Invoke(slot);
+        return true;
+    }
+
+    private bool TryLaunchNote()
+    {
+        Mouse mouse = Mouse.current;
+        Camera aimCamera = Camera.main;
+        if (mouse == null || aimCamera == null)
+        {
+            return false;
+        }
+
+        Vector3 origin = transform.position;
+        Ray aimRay = aimCamera.ScreenPointToRay(mouse.position.ReadValue());
+        Plane playPlane = new Plane(Vector3.forward, origin);
+        if (!playPlane.Raycast(aimRay, out float distance))
+        {
+            return false;
+        }
+
+        Vector2 direction = aimRay.GetPoint(distance) - origin;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return false;
+        }
+        direction.Normalize();
+
+        if (noteSprite == null)
+        {
+            noteSprite = Resources.Load<Sprite>("NoteProjectile");
+            if (noteSprite == null)
+            {
+                return false;
+            }
+        }
+
+        GameObject note = new GameObject("Note Projectile");
+        note.transform.position = origin + (Vector3)(direction * 0.25f);
+        SpriteRenderer renderer = note.AddComponent<SpriteRenderer>();
+        renderer.sprite = noteSprite;
+        renderer.sortingOrder = 10;
+
+        Rigidbody2D body = note.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.interpolation = RigidbodyInterpolation2D.Interpolate;
+        body.linearVelocity = direction * NoteSpeed;
+        Destroy(note, NoteLifetime);
         return true;
     }
 
