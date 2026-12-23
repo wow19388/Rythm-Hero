@@ -176,9 +176,10 @@ MonoBehaviour:
   maxHealth: 50
   attackDamage: 20
   attackCooldown: 2
-  attackRange: 1
-  detectionRange: 4
+  attackRange: 3.5
+  detectionRange: 5.5
   moveSpeed: 2
+  laserLength: 4.3
   player: {fileID: 0}
   healthFill: {fileID: 92000119}
   laserMuzzle: {fileID: 92000122}

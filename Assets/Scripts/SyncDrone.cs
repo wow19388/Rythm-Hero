@@ -14,9 +14,10 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
     [SerializeField, Min(1)] private int maxHealth = 50;
     [SerializeField, Min(0)] private int attackDamage = 20;
     [SerializeField, Min(0f)] private float attackCooldown = 2f;
-    [SerializeField, Min(0f)] private float attackRange = 1f;
-    [SerializeField, Min(0f)] private float detectionRange = 4f;
+    [SerializeField, Min(0f)] private float attackRange = 3.5f;
+    [SerializeField, Min(0f)] private float detectionRange = 5.5f;
     [SerializeField, Min(0f)] private float moveSpeed = 2f;
+    [SerializeField, Min(0.1f)] private float laserLength = 4.3f;
     [SerializeField] private GameObject player;
     [SerializeField] private Image healthFill;
     [SerializeField] private Transform laserMuzzle;
@@ -137,17 +138,18 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
         {
             Vector3 origin = laserMuzzle.position;
             Vector3 targetCenter = playerPosition + Vector3.up * 0.4f;
-            Vector3 beam = targetCenter - origin;
-            if (!inRange) beam = Vector3.ClampMagnitude(beam, attackRange);
+            Vector3 direction = (targetCenter - origin).normalized;
+            if (direction == Vector3.zero) direction = Vector3.right;
+            Vector3 beam = direction * laserLength;
 
-            int segments = Mathf.Clamp(Mathf.CeilToInt(beam.magnitude / LaserParticleSpacing), 1, 128);
+            int segments = Mathf.Clamp(Mathf.CeilToInt(laserLength / LaserParticleSpacing), 1, 240);
             for (int i = 0; i <= segments; i++)
             {
                 Vector3 point = origin + beam * (i / (float)segments);
-                EmitLaserParticle(point, 0.12f, new Color32(255, 25, 50, 95), 0.16f);
-                EmitLaserParticle(point, 0.048f, new Color32(255, 215, 225, 255), 0.10f);
+                EmitLaserParticle(point, 0.12f, new Color32(255, 25, 50, 95), 0.26f);
+                EmitLaserParticle(point, 0.048f, new Color32(255, 215, 225, 255), 0.18f);
             }
-            EmitLaserParticle(origin, 0.18f, new Color32(255, 45, 70, 220), 0.16f);
+            EmitLaserParticle(origin, 0.18f, new Color32(255, 45, 70, 220), 0.22f);
         }
 
         if (inRange) target.TakeDamage(attackDamage);
