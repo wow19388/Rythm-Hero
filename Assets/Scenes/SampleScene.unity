@@ -2816,6 +2816,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraFollow
   target: {fileID: 800002}
+  smoothTime: 0.18
 --- !u!81 &519420029
 AudioListener:
   m_ObjectHideFlags: 0
