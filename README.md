@@ -7,7 +7,7 @@
 - Unity `6000.6.12f1` 프로젝트와 기본 `SampleScene`을 구성했습니다.
 - Unity Input System 패키지와 입력 액션 에셋을 포함하고, 플레이어 스크립트에서 키보드 이동과 점프를 처리합니다.
 - 좌클릭으로 마우스 방향에 기본 근접 공격을 합니다. 공격 가능한 적은 `IDamageable`을 구현해 피해를 받을 수 있습니다.
-- Rio 캐릭터는 이동 방향에 맞춰 걷고, 공격 방향에 맞춰 공격 애니메이션을 재생합니다.
+- Unity의 리오는 `Design/Player`의 16×16 스프라이트를 사용합니다. 방향에 따라 대기·걷기·상하 이동·기본 공격을 재생하고, 리듬 입력·스킬 발동·포션 사용·피격·사망에도 각 동작을 재생합니다.
 - Z/X/C 세 스킬 입력과 쿨타임 HUD, T 회복 포션, E 보관함, 하단 체력 HUD를 추가했습니다.
 - 리듬 액션 게임의 전투 화면과 캐릭터 정보를 보여주는 웹 콘셉트 페이지를 `Design/index.html`에 만들었습니다.
 - 리오 픽셀 캐릭터의 대기, 비트 동작, 걷기, 달리기, 공격, 피격, 승리 애니메이션 스프라이트 시트를 준비했습니다. 각 동작은 앞·뒤·좌·우 방향을 포함합니다.
@@ -20,7 +20,7 @@
 | `Assets/Scenes/SampleScene.unity` | Unity 시작 씬 |
 | `Assets/Scripts/PlayerMovementController.cs` | 플레이어 이동과 점프 제어 |
 | `Assets/Scripts/PlayerAttackController.cs` | 좌클릭 기본 공격과 피해 판정 |
-| `Assets/Scripts/RioAnimationController.cs` | 방향별 대기·걷기·공격 애니메이션 재생 |
+| `Assets/Scripts/RioAnimationController.cs` | 방향과 플레이어 동작에 맞춰 리오 애니메이션 재생 |
 | `Assets/Resources/RioAnimations/` | Unity에서 사용하는 Rio 스프라이트 시트 |
 | `Assets/Sprites/Rio.png` | 씬에서 사용하는 리오 캐릭터 이미지 |
 | `Assets/InputSystem_Actions.inputactions` | Unity Input System 액션 에셋 |

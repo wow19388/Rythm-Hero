@@ -23,6 +23,7 @@ public sealed class PlayerMovementController : MonoBehaviour
     private bool isJumping;
 
     public Vector2 CurrentMovementInput => movementInput;
+    public bool IsJumping => isJumping;
 
     private void Awake()
     {

@@ -39,6 +39,7 @@ public sealed class PlayerSkillController : MonoBehaviour
     public event Action<int> SkillActivated;
     public event Action<string> RhythmFailed;
     public bool IsRhythmActive => rhythmSlot >= 0;
+    public Vector2 LastCastDirection { get; private set; }
     public int RhythmBeatCount => beatCount;
     public int NextRhythmBeat => nextBeat;
     public float RhythmElapsed => (float)(Time.unscaledTimeAsDouble - rhythmStart);
@@ -164,6 +165,7 @@ public sealed class PlayerSkillController : MonoBehaviour
 
     private void ActivateSkill(int slot)
     {
+        LastCastDirection = Vector2.zero;
         if (GetSkillName(slot) == NoteSkillName && !TryLaunchNote())
         {
             RhythmFailed?.Invoke("음표를 발사할 방향을 지정해 주세요");
@@ -222,6 +224,7 @@ public sealed class PlayerSkillController : MonoBehaviour
         body.bodyType = RigidbodyType2D.Kinematic;
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
         body.linearVelocity = direction * NoteSpeed;
+        LastCastDirection = direction;
         Destroy(note, NoteLifetime);
         return true;
     }

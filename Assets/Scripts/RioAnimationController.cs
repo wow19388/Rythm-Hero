@@ -3,23 +3,13 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]
 public sealed class RioAnimationController : MonoBehaviour
 {
-    private const int FrameWidth = 40;
-    private const int FrameHeight = 48;
-    private const float PixelsPerUnit = 50f;
-
-    private enum Facing
-    {
-        Front,
-        Back,
-        Left,
-        Right
-    }
+    private const int FrameSize = 16;
+    private const float PixelsPerUnit = 20f;
+    private static readonly string[] Directions = { "front", "back", "left", "right" };
 
     private enum Motion
     {
-        Idle,
-        Walk,
-        Attack
+        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death
     }
 
     [Header("Player References")]
@@ -32,236 +22,230 @@ public sealed class RioAnimationController : MonoBehaviour
     [SerializeField, Min(1f)] private float walkFramesPerSecond = 9f;
     [SerializeField, Min(1f)] private float attackFramesPerSecond = 12f;
 
-    private Sprite[][] idleFrames;
-    private Sprite[][] walkFrames;
-    private Sprite[][] attackFrames;
-
-    private Facing facing = Facing.Front;
-    private Motion motion = Motion.Idle;
+    private readonly Sprite[][][] animations = new Sprite[9][][];
+    private PlayerSkillController skills;
+    private PlayerVitals vitals;
+    private int lastHealth;
+    private int lastPotionCount;
+    private int facing;
+    private Motion motion;
     private int frameIndex;
     private float frameTimer;
-    private bool isAttacking;
+    private bool playingAction;
+    private bool started;
 
     private void Awake()
     {
-        idleFrames = new Sprite[4][];
-        walkFrames = new Sprite[4][];
-        attackFrames = new Sprite[4][];
-
-        if (movementController == null)
-        {
-            movementController = GetComponent<PlayerMovementController>();
-        }
-
-        if (attackController == null)
-        {
-            attackController = GetComponent<PlayerAttackController>();
-        }
-
+        if (movementController == null) movementController = GetComponent<PlayerMovementController>();
+        if (attackController == null) attackController = GetComponent<PlayerAttackController>();
+        if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        }
-
-        LoadAnimationSet(idleFrames, "idle", 4);
-        LoadAnimationSet(walkFrames, "walk", 6);
-        LoadAnimationSet(attackFrames, "attack", 6);
-
-        if (spriteRenderer == null)
-        {
-            Debug.LogError("RioAnimationController could not find a SpriteRenderer.", this);
             enabled = false;
             return;
         }
 
-        ApplyCurrentFrame();
+        LoadAnimation(Motion.Idle, "idle");
+        LoadAnimation(Motion.Walk, "walk");
+        LoadAnimation(Motion.Vertical, "vertical");
+        LoadAnimation(Motion.Beat, "beat");
+        LoadAnimation(Motion.Melee, "attack");
+        LoadAnimation(Motion.Skill, "skill");
+        LoadAnimation(Motion.Potion, "potion");
+        LoadAnimation(Motion.Hurt, "hurt");
+        LoadAnimation(Motion.Death, "death");
+        SetMotion(Motion.Idle, 0);
+    }
+
+    private void Start()
+    {
+        skills = GetComponent<PlayerSkillController>();
+        vitals = GetComponent<PlayerVitals>();
+        if (vitals != null)
+        {
+            lastHealth = vitals.CurrentHealth;
+            lastPotionCount = vitals.PotionCount;
+        }
+        started = true;
+        Subscribe();
     }
 
     private void OnEnable()
     {
-        if (attackController != null)
-        {
-            attackController.AttackStarted += PlayAttack;
-        }
+        if (started) Subscribe();
     }
 
     private void OnDisable()
     {
-        if (attackController != null)
+        if (attackController != null) attackController.AttackStarted -= PlayMelee;
+        if (skills != null) skills.SkillActivated -= PlaySkill;
+        playingAction = false;
+    }
+
+    private void Subscribe()
+    {
+        if (attackController != null) attackController.AttackStarted += PlayMelee;
+        if (skills != null) skills.SkillActivated += PlaySkill;
+    }
+
+    private void LateUpdate()
+    {
+        UpdateVitalsMotion();
+        if (playingAction)
         {
-            attackController.AttackStarted -= PlayAttack;
+            AdvanceAnimation(loop: false);
+            return;
         }
 
-        isAttacking = false;
-        motion = Motion.Idle;
+        Vector2 movement = movementController != null ? movementController.CurrentMovementInput : Vector2.zero;
+        bool moving = movement.sqrMagnitude > 0.001f;
+        int direction = moving ? GetFacing(movement) : facing;
+        Motion nextMotion = Motion.Idle;
+
+        if (movementController != null && movementController.IsJumping)
+            nextMotion = Motion.Vertical;
+        else if (skills != null && skills.IsRhythmActive)
+            nextMotion = Motion.Beat;
+        else if (moving)
+            nextMotion = direction < 2 ? Motion.Vertical : Motion.Walk;
+
+        if (nextMotion != motion || direction != facing)
+            SetMotion(nextMotion, direction);
+        else
+            AdvanceAnimation(loop: true);
+    }
+
+    private void UpdateVitalsMotion()
+    {
+        if (vitals == null) return;
+
+        int health = vitals.CurrentHealth;
+        int potions = vitals.PotionCount;
+        if (health <= 0 && (motion != Motion.Death || !playingAction))
+            PlayAction(Motion.Death, facing);
+        else if (health < lastHealth && health > 0)
+            PlayAction(Motion.Hurt, facing);
+        else if (health > lastHealth && potions < lastPotionCount)
+            PlayAction(Motion.Potion, facing);
+
+        lastHealth = health;
+        lastPotionCount = potions;
+    }
+
+    private void PlayMelee(Vector2 direction)
+    {
+        if (playingAction && (motion == Motion.Skill || motion == Motion.Hurt)) return;
+        PlayAction(Motion.Melee, GetFacing(direction));
+    }
+
+    private void PlaySkill(int slot)
+    {
+        Vector2 direction = skills.LastCastDirection;
+        PlayAction(Motion.Skill, direction.sqrMagnitude > 0.001f ? GetFacing(direction) : facing);
+    }
+
+    private void PlayAction(Motion action, int direction)
+    {
+        if (vitals != null && vitals.CurrentHealth <= 0 && action != Motion.Death) return;
+        playingAction = true;
+        SetMotion(action, direction);
+    }
+
+    private void SetMotion(Motion nextMotion, int direction)
+    {
+        motion = nextMotion;
+        facing = direction;
         frameIndex = 0;
         frameTimer = 0f;
+        Sprite[] frames = animations[(int)motion][facing];
+        if (frames != null) spriteRenderer.sprite = frames[0];
     }
 
-    private void Update()
+    private void AdvanceAnimation(bool loop)
     {
-        if (spriteRenderer == null || movementController == null)
+        Sprite[] frames = animations[(int)motion][facing];
+        if (frames == null)
         {
+            playingAction = false;
             return;
         }
 
-        if (isAttacking)
-        {
-            AdvanceAttackAnimation();
-            if (isAttacking)
-            {
-                return;
-            }
-        }
-
-        Vector2 movement = movementController.CurrentMovementInput;
-        if (movement.sqrMagnitude > 0.001f)
-        {
-            facing = GetFacing(movement);
-        }
-
-        Motion nextMotion = movement.sqrMagnitude > 0.001f ? Motion.Walk : Motion.Idle;
-        if (nextMotion != motion)
-        {
-            motion = nextMotion;
-            frameIndex = 0;
-            frameTimer = 0f;
-            ApplyCurrentFrame();
-        }
-
-        AdvanceLoopingAnimation();
-    }
-
-    private void PlayAttack(Vector2 direction)
-    {
-        facing = GetFacing(direction);
-        motion = Motion.Attack;
-        isAttacking = true;
-        frameIndex = 0;
-        frameTimer = 0f;
-        ApplyCurrentFrame();
-    }
-
-    private void AdvanceAttackAnimation()
-    {
-        Sprite[] frames = attackFrames[(int)facing];
-        if (frames == null || frames.Length == 0)
-        {
-            isAttacking = false;
-            return;
-        }
-
+        float frameDuration = 1f / GetFrameRate();
         frameTimer += Time.deltaTime;
-        float frameDuration = 1f / attackFramesPerSecond;
-        while (frameTimer >= frameDuration && isAttacking)
+        if (frameTimer < frameDuration) return;
+
+        int framesElapsed = Mathf.FloorToInt(frameTimer / frameDuration);
+        frameTimer -= framesElapsed * frameDuration;
+        int nextFrame = frameIndex + framesElapsed;
+        if (loop)
+            frameIndex = nextFrame % frames.Length;
+        else if (nextFrame >= frames.Length)
         {
-            frameTimer -= frameDuration;
-            frameIndex++;
-            if (frameIndex >= frames.Length)
-            {
-                isAttacking = false;
-                frameIndex = 0;
-                motion = Motion.Walk;
-            }
-            else
-            {
-                ApplyCurrentFrame();
-            }
+            frameIndex = frames.Length - 1;
+            playingAction = motion == Motion.Death;
         }
+        else
+            frameIndex = nextFrame;
+
+        spriteRenderer.sprite = frames[frameIndex];
     }
 
-    private void AdvanceLoopingAnimation()
+    private float GetFrameRate() => motion switch
     {
-        Sprite[] frames = motion == Motion.Walk
-            ? walkFrames[(int)facing]
-            : idleFrames[(int)facing];
-        if (frames == null || frames.Length == 0)
-        {
-            return;
-        }
+        Motion.Idle => idleFramesPerSecond,
+        Motion.Walk or Motion.Vertical => walkFramesPerSecond,
+        Motion.Melee => attackFramesPerSecond,
+        Motion.Beat => 8f,
+        Motion.Skill => 10f,
+        Motion.Potion => 7f,
+        Motion.Hurt => 9f,
+        Motion.Death => 6f,
+        _ => idleFramesPerSecond
+    };
 
-        float frameRate = motion == Motion.Walk ? walkFramesPerSecond : idleFramesPerSecond;
-        frameTimer += Time.deltaTime;
-        float frameDuration = 1f / frameRate;
-        while (frameTimer >= frameDuration)
-        {
-            frameTimer -= frameDuration;
-            frameIndex = (frameIndex + 1) % frames.Length;
-            ApplyCurrentFrame();
-        }
-    }
-
-    private void LoadAnimationSet(Sprite[][] destination, string animation, int frameCount)
+    private void LoadAnimation(Motion animation, string sheetName)
     {
-        for (int i = 0; i < destination.Length; i++)
+        Sprite[][] directions = new Sprite[Directions.Length][];
+        animations[(int)animation] = directions;
+
+        for (int i = 0; i < Directions.Length; i++)
         {
-            Facing direction = (Facing)i;
-            string directionName = GetDirectionName(direction);
-            Sprite sheetSprite = Resources.Load<Sprite>($"RioAnimations/{animation}-{directionName}");
-            if (sheetSprite == null)
+            string resource = $"RioAnimations/{sheetName}-{Directions[i]}";
+            Sprite sheet = Resources.Load<Sprite>(resource);
+            if (sheet == null || sheet.texture.height != FrameSize || sheet.texture.width % FrameSize != 0)
             {
-                Debug.LogError($"Missing Rio animation sheet: {animation}-{directionName}", this);
+                Debug.LogError($"Missing or invalid 16x16 Rio sheet: {resource}", this);
                 continue;
             }
 
-            Texture2D sheet = sheetSprite.texture;
-            if (sheet.width < FrameWidth * frameCount || sheet.height < FrameHeight)
+            Sprite[] frames = new Sprite[sheet.texture.width / FrameSize];
+            for (int frame = 0; frame < frames.Length; frame++)
             {
-                Debug.LogError($"Rio animation sheet has an unexpected size: {animation}-{directionName}", this);
-                continue;
+                Rect rect = new Rect(frame * FrameSize, 0, FrameSize, FrameSize);
+                frames[frame] = Sprite.Create(sheet.texture, rect, new Vector2(0.5f, 0f), PixelsPerUnit);
+                frames[frame].name = $"{sheetName}-{Directions[i]}-{frame}";
             }
-
-            Sprite[] frames = new Sprite[frameCount];
-            for (int frame = 0; frame < frameCount; frame++)
-            {
-                Rect frameRect = new Rect(frame * FrameWidth, 0, FrameWidth, FrameHeight);
-                frames[frame] = Sprite.Create(sheet, frameRect, new Vector2(0.5f, 0f), PixelsPerUnit);
-                frames[frame].name = $"Rio_{animation}_{directionName}_{frame}";
-            }
-
-            destination[i] = frames;
+            directions[i] = frames;
         }
     }
 
-    private void ApplyCurrentFrame()
-    {
-        if (spriteRenderer == null)
-        {
-            return;
-        }
-
-        Sprite[] frames = motion switch
-        {
-            Motion.Attack => attackFrames[(int)facing],
-            Motion.Walk => walkFrames[(int)facing],
-            _ => idleFrames[(int)facing]
-        };
-
-        if (frames != null && frames.Length > 0)
-        {
-            frameIndex = Mathf.Clamp(frameIndex, 0, frames.Length - 1);
-            spriteRenderer.sprite = frames[frameIndex];
-        }
-    }
-
-    private static Facing GetFacing(Vector2 direction)
+    private static int GetFacing(Vector2 direction)
     {
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
-        {
-            return direction.x < 0f ? Facing.Left : Facing.Right;
-        }
-
-        return direction.y >= 0f ? Facing.Back : Facing.Front;
+            return direction.x < 0f ? 2 : 3;
+        return direction.y >= 0f ? 1 : 0;
     }
 
-    private static string GetDirectionName(Facing direction)
+    private void OnDestroy()
     {
-        return direction switch
+        foreach (Sprite[][] animation in animations)
         {
-            Facing.Back => "back",
-            Facing.Left => "left",
-            Facing.Right => "right",
-            _ => "front"
-        };
+            if (animation == null) continue;
+            foreach (Sprite[] direction in animation)
+            {
+                if (direction == null) continue;
+                foreach (Sprite frame in direction) Destroy(frame);
+            }
+        }
     }
 }
