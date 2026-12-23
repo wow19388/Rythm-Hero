@@ -11,7 +11,8 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private enum Motion
     {
-        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death, VerticalRun
+        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death, VerticalRun,
+        Ranged, Down, Victory
     }
 
     [Header("Player References")]
@@ -24,7 +25,7 @@ public sealed class RioAnimationController : MonoBehaviour
     [SerializeField, Min(1f)] private float walkFramesPerSecond = 9f;
     [SerializeField, Min(1f)] private float attackFramesPerSecond = 12f;
 
-    private readonly Sprite[][][] animations = new Sprite[(int)Motion.VerticalRun + 1][][];
+    private readonly Sprite[][][] animations = new Sprite[(int)Motion.Victory + 1][][];
     private PlayerSkillController skills;
     private PlayerVitals vitals;
     private int lastHealth;
@@ -57,6 +58,9 @@ public sealed class RioAnimationController : MonoBehaviour
         LoadAnimation(Motion.Potion, "potion");
         LoadAnimation(Motion.Hurt, "hurt");
         LoadAnimation(Motion.Death, "death");
+        LoadAnimation(Motion.Ranged, "ranged");
+        LoadAnimation(Motion.Down, "down");
+        LoadAnimation(Motion.Victory, "victory");
         SetMotion(Motion.Idle, 0);
     }
 
@@ -137,15 +141,21 @@ public sealed class RioAnimationController : MonoBehaviour
 
     private void PlayMelee(Vector2 direction)
     {
-        if (playingAction && (motion == Motion.Skill || motion == Motion.Hurt)) return;
+        if (playingAction && (motion == Motion.Skill || motion == Motion.Ranged ||
+                              motion == Motion.Hurt || motion == Motion.Down)) return;
         PlayAction(Motion.Melee, GetFacing(direction));
     }
 
     private void PlaySkill(int slot)
     {
         Vector2 direction = skills.LastCastDirection;
-        PlayAction(Motion.Skill, direction.sqrMagnitude > 0.001f ? GetFacing(direction) : facing);
+        Motion cast = skills.IsNoteSkill(slot) ? Motion.Ranged : Motion.Skill;
+        PlayAction(cast, direction.sqrMagnitude > 0.001f ? GetFacing(direction) : facing);
     }
+
+    public void PlayDown() => PlayAction(Motion.Down, facing);
+
+    public void PlayVictory() => PlayAction(Motion.Victory, facing);
 
     private void PlayAction(Motion action, int direction)
     {
@@ -199,11 +209,12 @@ public sealed class RioAnimationController : MonoBehaviour
         Motion.Walk or Motion.Vertical => walkFramesPerSecond,
         Motion.VerticalRun => 14f,
         Motion.Melee => attackFramesPerSecond,
+        Motion.Ranged => 9f,
         Motion.Beat => 8f,
         Motion.Skill => 10f,
-        Motion.Potion => 7f,
+        Motion.Potion or Motion.Down => 7f,
         Motion.Hurt => 9f,
-        Motion.Death => 6f,
+        Motion.Death or Motion.Victory => 6f,
         _ => idleFramesPerSecond
     };
 

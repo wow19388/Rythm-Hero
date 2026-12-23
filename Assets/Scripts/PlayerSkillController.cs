@@ -166,7 +166,7 @@ public sealed class PlayerSkillController : MonoBehaviour
     private void ActivateSkill(int slot)
     {
         LastCastDirection = Vector2.zero;
-        if (GetSkillName(slot) == NoteSkillName && !TryLaunchNote())
+        if (IsNoteSkill(slot) && !TryLaunchNote())
         {
             RhythmFailed?.Invoke("음표를 발사할 방향을 지정해 주세요");
             return;
@@ -175,6 +175,8 @@ public sealed class PlayerSkillController : MonoBehaviour
         cooldownRemaining[slot] = GetCooldownDuration(slot);
         SkillActivated?.Invoke(slot);
     }
+
+    public bool IsNoteSkill(int slot) => GetSkillName(slot) == NoteSkillName;
 
     private void OnDisable()
     {
