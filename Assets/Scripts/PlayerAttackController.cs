@@ -10,6 +10,9 @@ public sealed class PlayerAttackController : MonoBehaviour
     [SerializeField, Min(0f)] private float attackCooldown = 0.35f;
     [SerializeField] private LayerMask attackableLayers = ~0;
 
+    [Header("Note Attack")]
+    [SerializeField, Min(0f)] private float noteCooldown = 0.5f;
+
     [Header("Attack Feedback")]
     [SerializeField] private Transform attackVisual;
     [SerializeField, Min(0.01f)] private float feedbackDuration = 0.12f;
@@ -19,6 +22,7 @@ public sealed class PlayerAttackController : MonoBehaviour
     private Color originalColor;
     private Vector3 originalVisualScale;
     private float cooldownRemaining;
+    private float noteCooldownRemaining;
     private float feedbackRemaining;
     private Sprite noteSprite;
     private PlayerVitals vitals;
@@ -53,6 +57,7 @@ public sealed class PlayerAttackController : MonoBehaviour
     private void Update()
     {
         cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.deltaTime);
+        noteCooldownRemaining = Mathf.Max(0f, noteCooldownRemaining - Time.deltaTime);
         UpdateAttackFeedback();
 
         PlayerHudController hud = GetComponent<PlayerHudController>();
@@ -75,6 +80,8 @@ public sealed class PlayerAttackController : MonoBehaviour
 
     private void FireNote(Mouse mouse)
     {
+        if (noteCooldownRemaining > 0f) return;
+
         if (noteSprite == null) noteSprite = Resources.Load<Sprite>("NoteProjectile");
         if (noteSprite == null) return;
 
@@ -89,12 +96,14 @@ public sealed class PlayerAttackController : MonoBehaviour
         renderer.sprite = noteSprite;
         renderer.sortingOrder = 10;
         note.AddComponent<NoteProjectile>().Launch(transform, direction, attackableLayers);
+        noteCooldownRemaining = noteCooldown;
         NoteFired?.Invoke(direction);
     }
 
     private void OnDisable()
     {
         cooldownRemaining = 0f;
+        noteCooldownRemaining = 0f;
         feedbackRemaining = 0f;
         RestoreAttackFeedback();
     }

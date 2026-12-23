@@ -4,8 +4,8 @@ using UnityEngine;
 public sealed class NoteProjectile : MonoBehaviour
 {
     private const float Damage = 15f;
-    private const float Speed = 8f;
-    private const float Lifetime = 1.5f;
+    private const float Speed = 9f;
+    private const float Lifetime = 12f / Speed;
     private const float HitRadius = 0.12f;
 
     private readonly List<RaycastHit2D> hits = new List<RaycastHit2D>();
