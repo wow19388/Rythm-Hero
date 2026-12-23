@@ -6,13 +6,12 @@ public sealed class RioAnimationController : MonoBehaviour
     private const int FrameWidth = 128;
     private const int FrameHeight = 112;
     private const float PixelsPerUnit = 120f;
-    private const int FrontDirection = 0;
     private static readonly Vector2 FramePivot = new Vector2(0.5f, 3f / FrameHeight);
     private static readonly string[] Directions = { "front", "back", "left", "right" };
 
     private enum Motion
     {
-        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death, VerticalRun,
+        Idle, Walk, Vertical, Beat, Melee, Skill, Potion, Hurt, Death,
         Ranged, Down, Victory
     }
 
@@ -52,7 +51,6 @@ public sealed class RioAnimationController : MonoBehaviour
         LoadAnimation(Motion.Idle, "idle");
         LoadAnimation(Motion.Walk, "walk");
         LoadAnimation(Motion.Vertical, "vertical");
-        LoadAnimation(Motion.VerticalRun, "run");
         LoadAnimation(Motion.Beat, "beat");
         LoadAnimation(Motion.Melee, "attack");
         LoadAnimation(Motion.Skill, "skill");
@@ -115,7 +113,7 @@ public sealed class RioAnimationController : MonoBehaviour
         else if (skills != null && skills.IsRhythmActive)
             nextMotion = Motion.Beat;
         else if (moving)
-            nextMotion = direction == FrontDirection ? Motion.VerticalRun : Motion.Walk;
+            nextMotion = Motion.Walk;
 
         if (nextMotion != motion || direction != facing)
             SetMotion(nextMotion, direction);
@@ -208,7 +206,6 @@ public sealed class RioAnimationController : MonoBehaviour
     {
         Motion.Idle => idleFramesPerSecond,
         Motion.Walk or Motion.Vertical => walkFramesPerSecond,
-        Motion.VerticalRun => 14f,
         Motion.Melee => attackFramesPerSecond,
         Motion.Ranged => 9f,
         Motion.Beat => 8f,
@@ -249,7 +246,7 @@ public sealed class RioAnimationController : MonoBehaviour
     {
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
             return direction.x < 0f ? 2 : 3;
-        return direction.y >= 0f ? 1 : FrontDirection;
+        return direction.y >= 0f ? 1 : 0;
     }
 
     private void OnDestroy()
