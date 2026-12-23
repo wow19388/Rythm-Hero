@@ -11117,6 +11117,126 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6981605075319414739, guid: 9fe13aeed77b7144181e1ab17e37e34b, type: 3}
   m_PrefabInstance: {fileID: 9400010}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &9510000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 95000101, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_Name
+      value: Enemy Spawn Anchor - Northwest
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -11
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+--- !u!4 &9510001 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+  m_PrefabInstance: {fileID: 9510000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &9510002
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 95000101, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_Name
+      value: Enemy Spawn Anchor - Northeast
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+--- !u!4 &9510003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+  m_PrefabInstance: {fileID: 9510002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &9510004
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 95000101, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_Name
+      value: Enemy Spawn Anchor - Southwest
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -11
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+--- !u!4 &9510005 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+  m_PrefabInstance: {fileID: 9510004}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &9510006
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 95000101, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_Name
+      value: Enemy Spawn Anchor - Southeast
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+--- !u!4 &9510007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 95000102, guid: 6f01cf563da14843b5f022ac9c4eee83, type: 3}
+  m_PrefabInstance: {fileID: 9510006}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -11126,3 +11246,7 @@ SceneRoots:
   - {fileID: 286979006}
   - {fileID: 92000102}
   - {fileID: 9400011}
+  - {fileID: 9510001}
+  - {fileID: 9510003}
+  - {fileID: 9510005}
+  - {fileID: 9510007}
