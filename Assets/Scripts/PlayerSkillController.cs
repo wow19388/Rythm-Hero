@@ -2,9 +2,21 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum SkillRarity
+{
+    Common,
+    Rare,
+    SuperRare,
+    Heroic,
+    Legendary,
+    Mythic
+}
+
 public sealed class PlayerSkillController : MonoBehaviour
 {
     private const int SkillSlotCount = 3;
+    public const float RhythmDuration = 3f;
+    public const int MaxRhythmBeats = 8;
     private const string NoteSkillName = "음표 발사";
     private const float NoteSpeed = 8f;
     private const float NoteLifetime = 1.5f;
@@ -13,11 +25,37 @@ public sealed class PlayerSkillController : MonoBehaviour
     [SerializeField, Min(0f)] private float secondSkillCooldown = 10f;
     [SerializeField, Min(0f)] private float thirdSkillCooldown = 12f;
     [SerializeField] private string[] equippedSkillNames = { NoteSkillName, "", "" };
+    [SerializeField] private SkillRarity[] equippedSkillRarities = new SkillRarity[SkillSlotCount];
 
     private float[] cooldownRemaining;
     private Sprite noteSprite;
+    private readonly int[] beatKeys = new int[MaxRhythmBeats];
+    private int rhythmSlot = -1;
+    private int beatCount;
+    private int nextBeat;
+    private float hitWindow;
+    private double rhythmStart;
 
     public event Action<int> SkillActivated;
+    public event Action<string> RhythmFailed;
+    public bool IsRhythmActive => rhythmSlot >= 0;
+    public int RhythmBeatCount => beatCount;
+    public int NextRhythmBeat => nextBeat;
+    public float RhythmElapsed => (float)(Time.unscaledTimeAsDouble - rhythmStart);
+    public float RhythmHitWindow => hitWindow;
+    public string RhythmSkillName => GetSkillName(rhythmSlot);
+    public string RhythmRarityName => GetRarity(rhythmSlot) switch
+    {
+        SkillRarity.Rare => "희귀",
+        SkillRarity.SuperRare => "초희귀",
+        SkillRarity.Heroic => "영웅",
+        SkillRarity.Legendary => "전설",
+        SkillRarity.Mythic => "신화",
+        _ => "일반"
+    };
+
+    public float GetBeatTime(int beat) => Mathf.Lerp(0.6f, 2.65f, (float)beat / (beatCount - 1));
+    public char GetBeatKey(int beat) => "IOP"[beatKeys[beat]];
 
     private void Awake()
     {
@@ -31,6 +69,7 @@ public sealed class PlayerSkillController : MonoBehaviour
             }
             equippedSkillNames = resizedNames;
         }
+        Array.Resize(ref equippedSkillRarities, SkillSlotCount);
     }
 
     private void Update()
@@ -44,6 +83,13 @@ public sealed class PlayerSkillController : MonoBehaviour
         PlayerHudController hud = GetComponent<PlayerHudController>();
         if (keyboard == null || (hud != null && hud.BlocksGameplayInput))
         {
+            rhythmSlot = -1;
+            return;
+        }
+
+        if (IsRhythmActive)
+        {
+            UpdateRhythm(keyboard);
             return;
         }
 
@@ -54,19 +100,83 @@ public sealed class PlayerSkillController : MonoBehaviour
 
     public bool TryActivate(int slot)
     {
-        if (!HasEquippedSkill(slot) || cooldownRemaining[slot] > 0f)
+        PlayerHudController hud = GetComponent<PlayerHudController>();
+        if (IsRhythmActive || !HasEquippedSkill(slot) || cooldownRemaining[slot] > 0f ||
+            (hud != null && hud.BlocksGameplayInput))
         {
             return false;
         }
 
+        int difficulty = (int)GetRarity(slot);
+        beatCount = 3 + difficulty;
+        hitWindow = Mathf.Lerp(0.25f, 0.085f, difficulty / 5f);
+        for (int i = 0; i < beatCount; i++)
+        {
+            beatKeys[i] = difficulty == 0 ? i : UnityEngine.Random.Range(0, 3);
+        }
+
+        rhythmSlot = slot;
+        nextBeat = 0;
+        rhythmStart = Time.unscaledTimeAsDouble;
+        return true;
+    }
+
+    private void UpdateRhythm(Keyboard keyboard)
+    {
+        float elapsed = RhythmElapsed;
+        float offset = elapsed - GetBeatTime(nextBeat);
+        if (elapsed >= RhythmDuration || offset > hitWindow)
+        {
+            FailRhythm("박자를 놓쳤어요");
+            return;
+        }
+
+        bool iPressed = keyboard.iKey.wasPressedThisFrame;
+        bool oPressed = keyboard.oKey.wasPressedThisFrame;
+        bool pPressed = keyboard.pKey.wasPressedThisFrame;
+        int pressCount = (iPressed ? 1 : 0) + (oPressed ? 1 : 0) + (pPressed ? 1 : 0);
+        if (pressCount == 0)
+        {
+            return;
+        }
+
+        int key = iPressed ? 0 : oPressed ? 1 : 2;
+        if (pressCount != 1 || key != beatKeys[nextBeat] || offset < -hitWindow)
+        {
+            FailRhythm("키와 박자를 맞춰 주세요");
+            return;
+        }
+
+        nextBeat++;
+        if (nextBeat == beatCount)
+        {
+            int slot = rhythmSlot;
+            rhythmSlot = -1;
+            ActivateSkill(slot);
+        }
+    }
+
+    private void FailRhythm(string message)
+    {
+        rhythmSlot = -1;
+        RhythmFailed?.Invoke(message);
+    }
+
+    private void ActivateSkill(int slot)
+    {
         if (GetSkillName(slot) == NoteSkillName && !TryLaunchNote())
         {
-            return false;
+            RhythmFailed?.Invoke("음표를 발사할 방향을 지정해 주세요");
+            return;
         }
 
         cooldownRemaining[slot] = GetCooldownDuration(slot);
         SkillActivated?.Invoke(slot);
-        return true;
+    }
+
+    private void OnDisable()
+    {
+        rhythmSlot = -1;
     }
 
     private bool TryLaunchNote()
@@ -121,15 +231,18 @@ public sealed class PlayerSkillController : MonoBehaviour
         return slot >= 0 && slot < SkillSlotCount && !string.IsNullOrWhiteSpace(equippedSkillNames[slot]);
     }
 
-    public bool EquipSkill(int slot, string skillName)
+    public bool EquipSkill(int slot, string skillName, SkillRarity rarity = SkillRarity.Common)
     {
-        if (slot < 0 || slot >= SkillSlotCount || string.IsNullOrWhiteSpace(skillName))
+        if (slot < 0 || slot >= SkillSlotCount || string.IsNullOrWhiteSpace(skillName) ||
+            !Enum.IsDefined(typeof(SkillRarity), rarity))
         {
             return false;
         }
 
         equippedSkillNames[slot] = skillName.Trim();
+        equippedSkillRarities[slot] = rarity;
         cooldownRemaining[slot] = 0f;
+        if (rhythmSlot == slot) rhythmSlot = -1;
         return true;
     }
 
@@ -141,8 +254,15 @@ public sealed class PlayerSkillController : MonoBehaviour
         }
 
         equippedSkillNames[slot] = string.Empty;
+        equippedSkillRarities[slot] = SkillRarity.Common;
         cooldownRemaining[slot] = 0f;
+        if (rhythmSlot == slot) rhythmSlot = -1;
     }
+
+    private SkillRarity GetRarity(int slot) =>
+        HasEquippedSkill(slot) && GetSkillName(slot) != NoteSkillName
+            ? (SkillRarity)Mathf.Clamp((int)equippedSkillRarities[slot], 0, 5)
+            : SkillRarity.Common;
 
     public string GetSkillName(int slot)
     {

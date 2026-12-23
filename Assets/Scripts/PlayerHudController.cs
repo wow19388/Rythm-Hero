@@ -24,6 +24,9 @@ public sealed class PlayerHudController : MonoBehaviour
     [SerializeField] private Text[] skillKeyLabels = new Text[3];
     [SerializeField] private Text[] inventorySkillNameLabels = new Text[3];
     [SerializeField] private Text skillActivationToast;
+    [SerializeField] private RectTransform rhythmTrack;
+    [SerializeField] private RectTransform rhythmCursor;
+    [SerializeField] private Text[] rhythmBeatLabels;
 
     private PlayerVitals vitals;
     private PlayerSkillController skills;
@@ -59,6 +62,7 @@ public sealed class PlayerHudController : MonoBehaviour
         if (skills != null)
         {
             skills.SkillActivated += OnSkillActivated;
+            skills.RhythmFailed += ShowSkillMessage;
         }
     }
 
@@ -67,6 +71,7 @@ public sealed class PlayerHudController : MonoBehaviour
         if (skills != null)
         {
             skills.SkillActivated += OnSkillActivated;
+            skills.RhythmFailed += ShowSkillMessage;
         }
     }
 
@@ -75,6 +80,7 @@ public sealed class PlayerHudController : MonoBehaviour
         if (skills != null)
         {
             skills.SkillActivated -= OnSkillActivated;
+            skills.RhythmFailed -= ShowSkillMessage;
         }
     }
 
@@ -110,6 +116,61 @@ public sealed class PlayerHudController : MonoBehaviour
     {
         UpdateHealthAndPotion();
         UpdateSkillCooldowns();
+    }
+
+    private void LateUpdate()
+    {
+        if (rhythmTrack == null || skills == null)
+        {
+            return;
+        }
+
+        bool active = skills.IsRhythmActive && !inventoryOpen;
+        if (rhythmTrack.gameObject.activeSelf != active)
+        {
+            rhythmTrack.gameObject.SetActive(active);
+            if (!active && toastRemaining <= 0f)
+            {
+                skillActivationToast.gameObject.SetActive(false);
+            }
+        }
+        if (!active)
+        {
+            return;
+        }
+
+        float elapsed = skills.RhythmElapsed;
+        PlaceOnRhythmTrack(rhythmCursor, elapsed);
+        for (int i = 0; i < rhythmBeatLabels.Length; i++)
+        {
+            Text label = rhythmBeatLabels[i];
+            bool visible = i < skills.RhythmBeatCount;
+            label.gameObject.SetActive(visible);
+            if (!visible)
+            {
+                continue;
+            }
+
+            float beatTime = skills.GetBeatTime(i);
+            bool canHit = i == skills.NextRhythmBeat &&
+                          Mathf.Abs(beatTime - elapsed) <= skills.RhythmHitWindow;
+            PlaceOnRhythmTrack(label.rectTransform, beatTime);
+            label.color = i < skills.NextRhythmBeat ? new Color(0.52f, 0.63f, 0.68f)
+                : canHit ? new Color(0.35f, 1f, 0.70f) : Color.white;
+            label.text = canHit ? $"[{skills.GetBeatKey(i)}]" : skills.GetBeatKey(i).ToString();
+        }
+
+        skillActivationToast.text = $"{skills.RhythmSkillName} · {skills.RhythmRarityName}   |   커서가 키에 닿을 때 입력";
+        skillActivationToast.gameObject.SetActive(true);
+        toastRemaining = 0f;
+    }
+
+    private static void PlaceOnRhythmTrack(RectTransform marker, float seconds)
+    {
+        float progress = Mathf.Clamp01(seconds / PlayerSkillController.RhythmDuration);
+        float x = Mathf.Lerp(0.03f, 0.97f, progress);
+        marker.anchorMin = new Vector2(x, marker.anchorMin.y);
+        marker.anchorMax = new Vector2(x, marker.anchorMax.y);
     }
 
     private void UpdateHealthAndPotion()
@@ -272,7 +333,17 @@ public sealed class PlayerHudController : MonoBehaviour
             return;
         }
 
-        skillActivationToast.text = $"{skills.GetSkillName(slot)} 발동";
+        ShowSkillMessage($"{skills.GetSkillName(slot)} 발동");
+    }
+
+    private void ShowSkillMessage(string message)
+    {
+        if (skillActivationToast == null)
+        {
+            return;
+        }
+
+        skillActivationToast.text = message;
         skillActivationToast.gameObject.SetActive(true);
         toastRemaining = 0.9f;
     }
