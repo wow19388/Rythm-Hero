@@ -7,6 +7,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
     private const int FrameSize = 64;
     private const float PixelsPerUnit = 56f;
     private const int AttackHitFrame = 2;
+    private const float LaserParticleSpacing = 0.025f;
 
     private enum Motion { Idle, Attack, Hurt, Shutdown }
 
@@ -18,12 +19,14 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float moveSpeed = 2f;
     [SerializeField] private GameObject player;
     [SerializeField] private Image healthFill;
+    [SerializeField] private Transform laserMuzzle;
 
     private readonly Sprite[][] frames = new Sprite[4][];
     private SpriteRenderer visual;
     private Rigidbody2D body;
     private Collider2D hitbox;
     private PlayerVitals target;
+    private ParticleSystem laserParticles;
     private Motion motion;
     private int health;
     private float motionTime;
@@ -42,6 +45,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
         LoadFrames(Motion.Shutdown, "shutdown");
         ShowFrame(0);
         RefreshHealth();
+        ConfigureLaserParticles();
     }
 
     private void Start()
@@ -84,8 +88,7 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
         if (motion == Motion.Attack && !attackHit && frame >= AttackHitFrame)
         {
             attackHit = true;
-            if (target != null && Vector2.Distance(body.position, target.transform.position) <= attackRange)
-                target.TakeDamage(attackDamage);
+            FireLaser();
         }
 
         int frameCount = frames[(int)motion]?.Length ?? 4;
@@ -97,6 +100,70 @@ public sealed class SyncDrone : MonoBehaviour, IDamageable
             Destroy(gameObject);
         else
             SetMotion(Motion.Idle);
+    }
+
+    private void ConfigureLaserParticles()
+    {
+        if (laserMuzzle == null) return;
+
+        laserParticles = laserMuzzle.gameObject.AddComponent<ParticleSystem>();
+        laserParticles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = laserParticles.main;
+        main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.startSpeed = 0f;
+        main.gravityModifier = 0f;
+        main.maxParticles = 512;
+
+        var emission = laserParticles.emission;
+        emission.enabled = false;
+        var shape = laserParticles.shape;
+        shape.enabled = false;
+
+        ParticleSystemRenderer renderer = laserMuzzle.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = visual.sharedMaterial;
+        renderer.sortingLayerID = visual.sortingLayerID;
+        renderer.sortingOrder = visual.sortingOrder + 1;
+        laserParticles.Play();
+    }
+
+    private void FireLaser()
+    {
+        if (target == null || target.CurrentHealth <= 0) return;
+
+        Vector3 playerPosition = target.transform.position;
+        bool inRange = Vector2.Distance(body.position, playerPosition) <= attackRange;
+        if (laserParticles != null)
+        {
+            Vector3 origin = laserMuzzle.position;
+            Vector3 targetCenter = playerPosition + Vector3.up * 0.4f;
+            Vector3 beam = targetCenter - origin;
+            if (!inRange) beam = Vector3.ClampMagnitude(beam, attackRange);
+
+            int segments = Mathf.Clamp(Mathf.CeilToInt(beam.magnitude / LaserParticleSpacing), 1, 128);
+            for (int i = 0; i <= segments; i++)
+            {
+                Vector3 point = origin + beam * (i / (float)segments);
+                EmitLaserParticle(point, 0.12f, new Color32(255, 25, 50, 95), 0.16f);
+                EmitLaserParticle(point, 0.048f, new Color32(255, 215, 225, 255), 0.10f);
+            }
+            EmitLaserParticle(origin, 0.18f, new Color32(255, 45, 70, 220), 0.16f);
+        }
+
+        if (inRange) target.TakeDamage(attackDamage);
+    }
+
+    private void EmitLaserParticle(Vector3 position, float size, Color32 color, float lifetime)
+    {
+        var particle = new ParticleSystem.EmitParams
+        {
+            position = position,
+            velocity = Vector3.zero,
+            startSize = size,
+            startColor = color,
+            startLifetime = lifetime
+        };
+        laserParticles.Emit(particle, 1);
     }
 
     public void TakeDamage(float damage)
