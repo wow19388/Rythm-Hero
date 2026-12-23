@@ -3,8 +3,10 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]
 public sealed class RioAnimationController : MonoBehaviour
 {
-    private const int FrameSize = 16;
-    private const float PixelsPerUnit = 20f;
+    private const int FrameWidth = 128;
+    private const int FrameHeight = 112;
+    private const float PixelsPerUnit = 120f;
+    private static readonly Vector2 FramePivot = new Vector2(0.5f, 3f / FrameHeight);
     private static readonly string[] Directions = { "front", "back", "left", "right" };
 
     private enum Motion
@@ -212,17 +214,17 @@ public sealed class RioAnimationController : MonoBehaviour
         {
             string resource = $"RioAnimations/{sheetName}-{Directions[i]}";
             Sprite sheet = Resources.Load<Sprite>(resource);
-            if (sheet == null || sheet.texture.height != FrameSize || sheet.texture.width % FrameSize != 0)
+            if (sheet == null || sheet.texture.height != FrameHeight || sheet.texture.width % FrameWidth != 0)
             {
-                Debug.LogError($"Missing or invalid 16x16 Rio sheet: {resource}", this);
+                Debug.LogError($"Missing or invalid {FrameWidth}x{FrameHeight} Rio sheet: {resource}", this);
                 continue;
             }
 
-            Sprite[] frames = new Sprite[sheet.texture.width / FrameSize];
+            Sprite[] frames = new Sprite[sheet.texture.width / FrameWidth];
             for (int frame = 0; frame < frames.Length; frame++)
             {
-                Rect rect = new Rect(frame * FrameSize, 0, FrameSize, FrameSize);
-                frames[frame] = Sprite.Create(sheet.texture, rect, new Vector2(0.5f, 0f), PixelsPerUnit);
+                Rect rect = new Rect(frame * FrameWidth, 0, FrameWidth, FrameHeight);
+                frames[frame] = Sprite.Create(sheet.texture, rect, FramePivot, PixelsPerUnit);
                 frames[frame].name = $"{sheetName}-{Directions[i]}-{frame}";
             }
             directions[i] = frames;
